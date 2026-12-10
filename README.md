@@ -18,8 +18,9 @@ Puis ouvrir <http://localhost:8000>.
 | `/inegalites/` | Quatre indicateurs selon le revenu, le diplôme, l'âge, l'origine, le milieu ou le sexe |
 | `/non-assures/` | Profil des 18-64 ans sans couverture santé, comparé aux assurés |
 | `/methodologie/` | Source, calculs, définitions des indicateurs et limites |
-| `/api/prevalence/` | API JSON : `?indicateur=…&par=…&<dimension>=<code>` (ex. `?indicateur=renoncement_cout&par=revenu&etat=48`) | L'image est disponible pour `linux/amd64`
-et `linux/arm64` (Mac Apple Silicon).
+| `/api/prevalence/` | API JSON : `?indicateur=…&par=…&<dimension>=<code>` (ex. `?indicateur=renoncement_cout&par=revenu&etat=48`) |
+
+L'image est disponible pour `linux/amd64` et `linux/arm64` (Mac Apple Silicon).
 
 | Variable | Défaut | Rôle |
 |---|---|---|
@@ -38,12 +39,18 @@ désactivé hors développement).
 
 Prérequis : [uv](https://docs.astral.sh/uv/). uv installe lui-même Python 3.14.
 
+Si la commande `uv` n'est pas reconnue (installation par `pip install --user uv`,
+dont le dossier `Scripts` n'est pas dans le `PATH`), remplacer `uv` par
+`python -m uv` dans les commandes ci-dessous.
+
 ```sh
 uv sync                          # crée .venv (dépendances, outils dev et data)
 cp .env.example .env             # configuration locale (DEBUG activé)
 uv run --env-file .env python manage.py migrate
 uv run --env-file .env python manage.py runserver
 ```
+
+Puis ouvrir <http://127.0.0.1:8000>.
 
 Vérifications identiques à la CI :
 
