@@ -75,7 +75,7 @@ jobs:
       # Seules les dépendances embarquées dans l'image sont auditées.
       - name: pip-audit (dépendances de production)
         run: |
-          uv export --no-dev --no-emit-project --format requirements.txt -o "$RUNNER_TEMP/requirements.txt"
+          uv export --no-default-groups --no-emit-project --format requirements.txt -o "$RUNNER_TEMP/requirements.txt"
           uv run pip-audit --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
 
   docker:

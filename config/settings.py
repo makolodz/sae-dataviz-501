@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "core",
+    "brfss",
 ]
 
 MIDDLEWARE = [
@@ -113,6 +114,11 @@ DATABASES = {
         "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
     }
 }
+
+# Microdonnées BRFSS (Parquet réduit, interrogé en lecture seule par DuckDB)
+BRFSS_PARQUET_PATH = Path(
+    os.environ.get("DJANGO_BRFSS_PATH", BASE_DIR / "data" / "brfss2024_acces.parquet")
+)
 
 # Sessions en cookies signés : aucune écriture en base nécessaire.
 SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"

@@ -6,11 +6,16 @@ readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "django>=6.1,<6.2",
+    "duckdb>=2.0.1",
     "gunicorn>=27.0.1",
     "whitenoise>=6.12.0",
 ]
 
 [dependency-groups]
+data = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]
 dev = [
     "django-stubs>=6.1.3",
     "mypy>=2.4.1",
@@ -24,6 +29,9 @@ dev = [
 [tool.uv]
 package = false
 required-version = ">=0.13.13"
+# « data » : outils de préparation des données (pandas, pyarrow), installés en
+# local et en CI mais jamais dans l'image Docker (--no-default-groups).
+default-groups = ["dev", "data"]
 
 # --- Ruff ---------------------------------------------------------------
 [tool.ruff]

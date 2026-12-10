@@ -30,7 +30,7 @@ désactivé hors développement).
 Prérequis : [uv](https://docs.astral.sh/uv/). uv installe lui-même Python 3.14.
 
 ```sh
-uv sync                          # crée .venv avec les dépendances
+uv sync                          # crée .venv (dépendances, outils dev et data)
 cp .env.example .env             # configuration locale (DEBUG activé)
 uv run --env-file .env python manage.py migrate
 uv run --env-file .env python manage.py runserver
@@ -95,6 +95,9 @@ l'émulation QEMU.
 
 ## Données
 
-Les jeux de données open data sont dans [`data/`](data/) et sont embarqués
-dans l'image publique. Voir [`data/README.md`](data/README.md) pour les
-sources et les licences.
+L'application exploite le **BRFSS 2024** du CDC (enquête sur les comportements
+de santé, 457 670 adultes), sous l'angle de l'accès aux soins. Les
+microdonnées sont stockées dans un Parquet réduit (`data/`) et interrogées en
+lecture seule avec DuckDB (`brfss/store.py`). Voir
+[`data/README.md`](data/README.md) pour la source, la licence et la
+régénération des données.
