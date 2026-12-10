@@ -8,7 +8,7 @@ pytestmark = pytest.mark.django_db
 @pytest.mark.parametrize(
     ("name", "marker"),
     [
-        ("soins:accueil", "Se soigner aux États-Unis"),
+        ("soins:accueil", 'id="atlas-data"'),
         ("soins:carte", 'data-plotly="carte-data"'),
         ("soins:gradient", 'data-plotly="gradient-data"'),
         ("soins:profil", 'data-plotly="profil-data"'),

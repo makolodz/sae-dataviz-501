@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Atlas — Accès aux soins aux États-Unis</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Direction B — atlas éditorial : le titre devient décor, la carte sert de sommaire.
+     Papier crème, encre marine ; accent corail pour l'interface, données en bleu marine. */
+  :root {
+    --paper: #f3eee3; --surface: #f3eee3; --ink: #10213f; --ink-2: #4f5b70; --grid: #d9d1c1;
+    --accent: #c8452a; --on-dark: #ffffff; --data: #1f4f94; --band: #10213f; --band-ink: #f3eee3;
+    --ramp-0: #dde7f3; --ramp-1: #a8c2e4; --ramp-2: #6b95cd; --ramp-3: #3866ab; --ramp-4: #163d78;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0c1628; --surface: #0c1628; --ink: #ece6d8; --ink-2: #9aa5b8; --grid: #24324b;
+      --accent: #ff7a5c; --on-dark: #0c1628; --data: #8fb6ee; --band: #ece6d8; --band-ink: #0c1628;
+      --ramp-0: #18305a; --ramp-1: #24498a; --ramp-2: #3d6fba; --ramp-3: #78a3e0; --ramp-4: #bcd3f4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 "Instrument Sans", system-ui, sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
+  .logo { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 1.4rem; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+  header nav { display: flex; gap: 1.5rem; flex-wrap: wrap; font-weight: 500; font-size: .92rem; }
+  header nav a { text-decoration: none; }
+  header nav a:hover { color: var(--accent); }
+
+  /* Hero : titre géant, la carte vient se poser dessus comme une île. */
+  .hero { position: relative; padding-top: 1rem; }
+  .giant { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; text-transform: uppercase; line-height: .82;
+    font-size: clamp(4.5rem, 1rem + 15vw, 15rem); letter-spacing: -.01em; margin: 0; }
+  .giant span { display: block; }
+  .giant span:last-child { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: end; margin-top: -3.5rem; position: relative; }
+  .hero-text { padding-bottom: 1rem; }
+  .big-num { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 6rem; line-height: .9; color: var(--accent); }
+  .hero-text p { font-size: 1.15rem; max-width: 34ch; margin: .75rem 0 0; }
+  .map-card { background: var(--paper); padding: 1.25rem 1.25rem 1rem; border-radius: 6px; outline: 2px solid var(--ink); }
+  .map-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-size: .85rem; color: var(--ink-2); margin-bottom: .75rem; }
+  .map-head strong { color: var(--ink); font-size: 1rem; }
+  .tile a { cursor: pointer; }
+  .tile text { pointer-events: none; }
+  .tile:hover rect, a:focus-visible .tile rect { stroke: var(--accent); stroke-width: 3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: var(--ink-2); margin-top: .75rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend-item i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  #state-out { min-height: 1.6em; font-weight: 500; margin-top: .5rem; }
+
+  /* Vague ornementale entre les blocs */
+  .wave { display: block; width: 100%; height: 24px; margin-block: 3rem; color: var(--ink-2); }
+
+  .chapter { display: grid; grid-template-columns: auto 1fr 1.4fr; gap: 2.5rem; align-items: start; }
+  .chapter-no { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 5rem; line-height: .8; color: var(--accent); }
+  h2 { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; text-transform: uppercase; font-size: 3rem; line-height: .95; margin: 0 0 1rem; }
+  .chapter p { margin: 0 0 1rem; max-width: 40ch; }
+  .fig-title { font-weight: 700; margin: 0 0 .25rem; }
+  .fig-sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 .5rem; }
+
+  .cta { background: var(--band); color: var(--band-ink); margin-top: 4rem; }
+  .cta .wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; padding-block: 3rem; }
+  .cta h2 { font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); margin: 0; }
+  .cta ul { list-style: none; margin: 0; padding: 0; }
+  .cta li a { display: flex; justify-content: space-between; padding: .9rem 0; border-bottom: 1px solid color-mix(in srgb, var(--band-ink) 30%, transparent); text-decoration: none; font-weight: 500; font-size: 1.1rem; }
+  .cta li a:hover { color: var(--accent); }
+  footer { font-size: .8rem; color: var(--ink-2); padding-block: 1.5rem 3rem; }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; margin-top: 1rem; }
+    .chapter, .cta .wrap { grid-template-columns: 1fr; }
+    header nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">Accès aux soins · USA</a>
+    <nav aria-label="Navigation principale"><a href="#">Carte</a><a href="#">Inégalités</a><a href="#">Non-assurés</a><a href="#">Méthodologie</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1 class="giant"><span>Sans</span><span>assurance</span></h1>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="big-num">11,1 %</div>
+        <p>des adultes américains de 18 à 64 ans n'ont <strong>aucune couverture santé</strong>. Du simple au sextuple selon l'État.</p>
+      </div>
+      <div class="map-card">
+        <div class="map-head"><strong>Choisissez un État</strong><span>18-64 ans sans couverture, en %</span></div>
+        <div id="map"></div>
+        <div class="legend" id="legend"></div>
+        <p id="state-out" aria-live="polite">Texas : 19,0 %, le taux le plus élevé. Hawaï : 3,3 %, le plus bas.</p>
+      </div>
+    </div>
+  </section>
+
+  <svg class="wave" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q 25 0 50 12 T 100 12 T 150 12 T 200 12 T 250 12 T 300 12 T 350 12 T 400 12 T 450 12 T 500 12 T 550 12 T 600 12 T 650 12 T 700 12 T 750 12 T 800 12 T 850 12 T 900 12 T 950 12 T 1000 12 T 1050 12 T 1100 12 T 1150 12 T 1200 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+
+  <section class="chapter">
+    <div class="chapter-no">02</div>
+    <div>
+      <h2>Le revenu, première frontière</h2>
+      <p>Plus d'un adulte sur cinq est sans couverture sous 25 000 dollars de revenu annuel. Au-delà de 200 000 dollars, moins de deux sur cent.</p>
+      <p>Le même escalier se retrouve pour le renoncement aux soins : 25,5 % chez les plus modestes, 2,3 % chez les plus aisés.</p>
+    </div>
+    <figure style="margin:0">
+      <p class="fig-title">Sans aucune couverture santé, selon le revenu du foyer</p>
+      <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+      <div id="gradient"></div>
+    </figure>
+  </section>
+</div>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Trois cartes pour aller plus loin</h2>
+    <ul>
+      <li><a href="#"><span>La carte complète, dix indicateurs</span><span aria-hidden="true">→</span></a></li>
+      <li><a href="#"><span>Revenu, diplôme, âge, origine</span><span aria-hidden="true">→</span></a></li>
+      <li><a href="#"><span>Le portrait des non-assurés</span><span aria-hidden="true">→</span></a></li>
+    </ul>
+  </div>
+</section>
+<footer class="wrap">Source : CDC, BRFSS 2024, 457 670 adultes interrogés. Le Tennessee n'a pas participé en 2024. Prototype de direction B.</footer>
+
+<script src="../data.js"></script>
+<script src="../lab.js"></script>
+<script>
+  window.draw = function () {
+    var d = window.BRFSS, t = [6, 8, 10, 13], out = document.getElementById("state-out");
+    var svg = Lab.tileMap(document.getElementById("map"), {
+      values: d.etats.sans_couverture_18_64, names: d.names, thresholds: t, gap: 4, radius: 6,
+      href: function (abbr) { return "#etat-" + abbr; }, font: "Instrument Sans",
+      label: "Carte en tuiles cliquable : part des 18-64 ans sans couverture par État",
+    });
+    svg.querySelectorAll("a").forEach(function (a) {
+      var show = function () { out.textContent = a.getAttribute("aria-label"); };
+      a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
+      a.addEventListener("click", function (e) { e.preventDefault(); show(); });
+    });
+    Lab.legend(document.getElementById("legend"), t);
+    Lab.gradient(document.getElementById("gradient"), d.revenu.sans_couverture_18_64, { kind: "bars", height: 300, font: "Instrument Sans" });
+  };
+</script>
+</body>
+</html>

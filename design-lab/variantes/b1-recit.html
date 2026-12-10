@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 · Atlas, récit éditorial — Accès aux soins aux États-Unis</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="atlas.css?v=5">
+<style>
+  /* Variante 1 — récit éditorial : une seule colonne de lecture, des chapitres numérotés,
+     les graphiques s'élargissent hors de la colonne. Raccourcis en pilules sous le titre. */
+  .hero { padding-top: .5rem; }
+  .hero .giant { font-size: clamp(4.5rem, 1rem + 15vw, 15.5rem); }
+  .hero-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: end; margin-top: 1.5rem; }
+  .hero-row .num-xl { font-size: clamp(4rem, 2rem + 5vw, 7rem); }
+  .hero-row p { font-size: 1.25rem; line-height: 1.45; margin: 0; max-width: 34ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .chips a { display: inline-flex; align-items: center; gap: .5rem; border: 1.5px solid var(--ink); border-radius: 999px; padding: .45rem 1rem; text-decoration: none; font-weight: 500; font-size: .95rem; }
+  .chips a b { font-family: var(--display); font-weight: 900; color: var(--accent); }
+  .chips a:hover { background: var(--ink); color: var(--paper); }
+
+  .chapter { padding-block: 4.5rem 1rem; }
+  .chapter-head { display: grid; grid-template-columns: 7rem minmax(0, 46rem); gap: 1.5rem; align-items: start; }
+  .chapter-no { font-family: var(--display); font-weight: 900; font-size: 6rem; line-height: .78; color: var(--accent); }
+  .chapter h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.6rem, 1.6rem + 3vw, 4.4rem); line-height: .92; margin: 0 0 1.25rem; }
+  .chapter p { margin: 0 0 1rem; font-size: 1.1rem; }
+  .chapter p.lead { font-size: 1.3rem; line-height: 1.45; }
+  .wide { margin: 2.5rem 0 0 8.5rem; }
+  .wide-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; align-items: start; }
+  .aside-note { border-left: 3px solid var(--accent); padding-left: 1rem; font-size: 1rem; color: var(--ink-2); }
+  .aside-note strong { display: block; font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--ink); margin-bottom: .25rem; }
+  #state-out { min-height: 1.6em; font-weight: 500; margin-top: .5rem; }
+
+  .end { margin-top: 5rem; }
+  .end .wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; padding-block: 3.5rem; }
+  .end h2 { font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); margin: 0; }
+
+  @media (max-width: 900px) {
+    .hero-row, .wide-2, .end .wrap { grid-template-columns: 1fr; }
+    .chapter-head { grid-template-columns: 1fr; gap: .25rem; }
+    .chapter-no { font-size: 4rem; }
+    .wide { margin-left: 0; }
+    .site-header nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="wrap">
+  <header class="site-header">
+    <a class="logo" href="#">Accès aux soins <span>·</span> USA</a>
+    <nav aria-label="Navigation principale"><a href="#" aria-current="page">Récit</a><a href="#">Carte</a><a href="#">Inégalités</a><a href="#">Non-assurés</a><a href="#">Méthodologie</a></nav>
+  </header>
+
+  <section class="hero" id="contenu">
+    <h1 class="giant"><span>Sans</span><br><span class="outline">assurance</span></h1>
+    <div class="hero-row">
+      <div>
+        <div class="num-xl">11,1 %</div>
+        <p>des adultes américains de 18 à 64 ans n'ont <strong>aucune couverture santé</strong>. Ni assurance privée, ni Medicaid, ni aucun programme public.</p>
+      </div>
+      <p class="muted" style="font-size:1rem">Ce récit suit l'enquête téléphonique BRFSS 2024 du CDC : 457 670 adultes interrogés dans 49 États, le District de Columbia et trois territoires. Toutes les valeurs sont pondérées.</p>
+    </div>
+    <ul class="chips" aria-label="Chapitres">
+      <li><a href="#ch1"><b>01</b> Une carte en patchwork</a></li>
+      <li><a href="#ch2"><b>02</b> Le revenu, première frontière</a></li>
+      <li><a href="#ch3"><b>03</b> L'origine compte aussi</a></li>
+      <li><a href="#ch4"><b>04</b> Au-delà de l'assurance</a></li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="ch1">
+    <div class="chapter-head">
+      <div class="chapter-no">01</div>
+      <div>
+        <h2>Une carte en patchwork</h2>
+        <p class="lead">Au Texas, près d'un adulte sur cinq en âge de travailler n'est pas couvert. À Hawaï, un sur trente.</p>
+        <p>Le Massachusetts, qui a rendu l'assurance obligatoire dès 2006, et le District de Columbia sont sous les 5 %. Le Sud et l'Ouest montagneux concentrent les taux les plus forts.</p>
+      </div>
+    </div>
+    <div class="wide wide-2">
+      <figure class="map-card">
+        <div class="map-head"><strong>Choisissez un État</strong><span>18-64 ans sans couverture, en %</span></div>
+        <div id="map"></div>
+        <div class="legend" id="legend"></div>
+        <p id="state-out" aria-live="polite">Survolez ou sélectionnez une tuile.</p>
+      </figure>
+      <div class="aside-note">
+        <strong>× 5,8</strong>
+        C'est l'écart entre le Texas (19,0 %) et Hawaï (3,3 %). Le Tennessee, en pointillé, n'a pas participé à l'enquête 2024.
+      </div>
+    </div>
+  </section>
+
+  <div data-wave></div>
+
+  <section class="chapter" id="ch2">
+    <div class="chapter-head">
+      <div class="chapter-no">02</div>
+      <div>
+        <h2>Le revenu, première frontière</h2>
+        <p class="lead">Sous 25 000 dollars de revenu annuel, plus d'un adulte sur cinq est sans couverture. Au-delà de 200 000, moins de deux sur cent.</p>
+        <p>L'assurance passe d'abord par l'employeur : les emplois précaires et à temps partiel en offrent rarement. Medicaid comble une partie du vide, mais pas dans tous les États.</p>
+      </div>
+    </div>
+    <figure class="wide">
+      <p class="fig-title">Sans aucune couverture santé, selon le revenu annuel du foyer</p>
+      <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+      <div id="revenu"></div>
+      <div id="revenu-data"></div>
+    </figure>
+  </section>
+
+  <div data-wave></div>
+
+  <section class="chapter" id="ch3">
+    <div class="chapter-head">
+      <div class="chapter-no">03</div>
+      <div>
+        <h2>L'origine compte aussi</h2>
+        <p class="lead">Plus d'un adulte hispanique sur quatre de 18 à 64 ans n'a aucune assurance : quatre fois plus que les adultes blancs non hispaniques.</p>
+      </div>
+    </div>
+    <figure class="wide">
+      <p class="fig-title">Sans aucune couverture santé, selon l'origine</p>
+      <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+      <div id="origine"></div>
+      <div id="origine-data"></div>
+    </figure>
+  </section>
+
+  <div data-wave></div>
+
+  <section class="chapter" id="ch4">
+    <div class="chapter-head">
+      <div class="chapter-no">04</div>
+      <div>
+        <h2>Au-delà de l'assurance</h2>
+        <p class="lead">Être assuré ne suffit pas toujours : un adulte sur huit a renoncé à voir un médecin à cause du coût.</p>
+        <p>Chez les plus modestes, c'est un sur quatre (25,5 %). Chez les plus aisés, 2,3 %.</p>
+      </div>
+    </div>
+    <figure class="wide">
+      <p class="fig-title">A renoncé à voir un médecin à cause du coût, selon le revenu du foyer</p>
+      <p class="fig-sub">Adultes, 12 derniers mois, en %</p>
+      <div id="renoncement"></div>
+    </figure>
+  </section>
+</div>
+
+<section class="band end">
+  <div class="wrap">
+    <h2 class="display">À vous d'explorer</h2>
+    <ul class="links">
+      <li><a href="#"><span>La carte complète, dix indicateurs</span><span aria-hidden="true">→</span></a></li>
+      <li><a href="#"><span>Revenu, diplôme, âge, origine</span><span aria-hidden="true">→</span></a></li>
+      <li><a href="#"><span>Le portrait des non-assurés</span><span aria-hidden="true">→</span></a></li>
+    </ul>
+  </div>
+</section>
+<footer class="wrap site-footer">Source : CDC, BRFSS 2024. Données publiques, estimations pondérées. Variante B1.</footer>
+
+<script src="../data.js?v=5"></script>
+<script src="../lab.js?v=5"></script>
+<script src="atlas.js?v=5"></script>
+<script>
+  window.draw = function () {
+    var d = window.BRFSS, t = [6, 8, 10, 13], out = document.getElementById("state-out"), v = d.etats.sans_couverture_18_64;
+    var svg = Lab.tileMap(document.getElementById("map"), { values: v, names: d.names, thresholds: t, gap: 4, radius: 6, font: "Instrument Sans",
+      href: function (a) { return "#etat-" + a; }, label: "Carte en tuiles : part des 18-64 ans sans couverture par État" });
+    svg.querySelectorAll("a").forEach(function (a) {
+      var show = function () { out.textContent = a.getAttribute("aria-label"); };
+      a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
+      a.addEventListener("click", function (e) { e.preventDefault(); show(); });
+    });
+    Lab.legend(document.getElementById("legend"), t);
+    Lab.gradient(document.getElementById("revenu"), d.revenu.sans_couverture_18_64, { kind: "bars", height: 300, font: "Instrument Sans" });
+    document.getElementById("revenu-data").innerHTML = Atlas.table(d.revenu.sans_couverture_18_64, ["Revenu du foyer", "%"]);
+    Lab.gradient(document.getElementById("origine"), d.origine, { kind: "bars", height: 230, font: "Instrument Sans" });
+    document.getElementById("origine-data").innerHTML = Atlas.table(d.origine, ["Origine", "%"]);
+    Lab.gradient(document.getElementById("renoncement"), d.revenu.renoncement_cout, { kind: "line", short: Lab.SHORT_INCOME, height: 280, font: "Instrument Sans" });
+  };
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from django.core.exceptions import BadRequest
@@ -19,9 +20,10 @@ from brfss.variables import (
     US_STATES,
 )
 
-from . import charts
+from . import atlas, charts
 from .forms import (
     KEY_INDICATORS,
+    AtlasForm,
     GradientForm,
     IndicatorForm,
     ProfileForm,
@@ -44,10 +46,72 @@ def _value(form: Any, field: str) -> str:
         raise BadRequest(f"Paramètre invalide : {field}") from exc
 
 
+def _bars(estimates: list[Estimate]) -> list[dict[str, Any]]:
+    """Barres horizontales en HTML : libellé, valeur et largeur relative au maximum."""
+    top = math.ceil(max(e.pct for e in estimates) / 5) * 5
+    return [
+        {"label": e.label, "pct": e.pct, "text": charts.fmt_pct(e.pct), "width": 100 * e.pct / top}
+        for e in estimates
+    ]
+
+
 @require_GET
 def accueil(request: HttpRequest) -> HttpResponse:
-    tiles = [(INDICATORS_BY_NAME[name], _national(name)) for name in KEY_INDICATORS]
-    return render(request, "soins/accueil.html", {"hero": tiles[0], "tiles": tiles[1:]})
+    form = AtlasForm(request.GET or None)
+    shown = _value(form, "indicateur")
+    abbr = _value(form, "etat")
+    store = get_store()
+    values = {n: atlas.by_abbr(store.prevalence(n, by="etat")) for n in atlas.MAP_INDICATORS}
+    national = {n: _national(n).pct for n in atlas.MAP_INDICATORS}
+    top = atlas.scale_max(*values.values())
+    measures = [
+        {
+            "indicator": INDICATORS_BY_NAME[n],
+            "pct": values[n][abbr],
+            "width": 100 * values[n][abbr] / top,
+            "national_pos": 100 * national[n] / top,
+            "national_text": charts.fmt_pct(national[n]),
+            "comparison": atlas.comparison(values[n][abbr], national[n]),
+        }
+        for n in atlas.MAP_INDICATORS
+    ]
+    revenu = store.prevalence(PROFILE_INDICATOR, by="revenu", filters=US)
+    origine = store.prevalence(PROFILE_INDICATOR, by="origine", filters=US)
+    hispanic, white = (next(e for e in origine if e.code == c) for c in (5, 1))
+    labels = {n: INDICATORS_BY_NAME[n] for n in atlas.MAP_INDICATORS}
+    # Données pour le script de la page (mise à jour sur place, sans rechargement).
+    data = {
+        "names": atlas.NAMES,
+        "values": values,
+        "national": national,
+        "thresholds": atlas.MAP_INDICATORS,
+        "legend": {n: atlas.legend(t) for n, t in atlas.MAP_INDICATORS.items()},
+        "labels": {n: {"label": i.label, "population": i.population} for n, i in labels.items()},
+        "max": top,
+        "indicator": shown,
+        "state": abbr,
+    }
+    context = {
+        "form": form,
+        "shown": labels[shown],
+        "indicators": labels,
+        "abbr": abbr,
+        "name": atlas.NAMES[abbr],
+        "rank": atlas.rank(values[shown], abbr),
+        "count": len(values[shown]),
+        "measures": measures,
+        "tiles": atlas.tiles(values[shown], atlas.MAP_INDICATORS[shown]),
+        "legend": atlas.legend(atlas.MAP_INDICATORS[shown]),
+        "grid": (atlas.GRID_WIDTH, atlas.GRID_HEIGHT),
+        "revenu": _bars(revenu),
+        "revenu_low": revenu[0],
+        "revenu_high": revenu[-1],
+        "origine": _bars(origine),
+        "hispanic": hispanic,
+        "white": white,
+        "data": data,
+    }
+    return render(request, "soins/accueil.html", context)
 
 
 @require_GET

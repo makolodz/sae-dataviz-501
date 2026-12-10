@@ -1,52 +1,115 @@
 {% extends "soins/base.html" %}
+{% load static %}
 {% block title %}Accueil{% endblock %}
+{% block body_class %}page-accueil{% endblock %}
 {% block content %}
-<section class="intro">
-  <p class="eyebrow">Enquête BRFSS 2024 · 457 670 adultes interrogés</p>
-  <h1>Se soigner aux États-Unis : qui reste à la porte ?</h1>
-  <p class="lead">
-    Sans système de santé universel, l'accès aux soins dépend de l'assurance, du revenu et de l'État de résidence.
-    Ce site explore ces écarts à partir de l'enquête téléphonique annuelle du CDC sur la santé des adultes américains.
-  </p>
+<section class="hero" aria-labelledby="titre">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" type="image/webp"
+            srcset="{% static 'soins/img/salle-attente-sombre-900.webp' %} 900w, {% static 'soins/img/salle-attente-sombre-1600.webp' %} 1600w" sizes="100vw">
+    <img src="{% static 'soins/img/salle-attente-clair-1600.webp' %}"
+         srcset="{% static 'soins/img/salle-attente-clair-900.webp' %} 900w, {% static 'soins/img/salle-attente-clair-1600.webp' %} 1600w" sizes="100vw"
+         width="1600" height="1200" alt="" fetchpriority="high">
+  </picture>
+  <p class="credit">Photo : smallbox / Unsplash</p>
+  <div class="hero-inner wrap">
+    <p class="kicker">Enquête BRFSS 2024 · 457 670 adultes</p>
+    <h1 class="giant" id="titre"><span>Sans</span> <span class="outline">assurance</span></h1>
+  </div>
 </section>
 
-<section aria-labelledby="chiffres-cles">
-  <h2 id="chiffres-cles" class="section-title">Chiffres clés, 49 États et DC</h2>
-  <div class="figures">
-    {% with indicator=hero.0 estimate=hero.1 %}
-    <div class="hero-figure">
-      <p class="hero-value">{{ estimate.pct|floatformat:1 }}&#8239;%</p>
-      <p class="hero-label">{{ indicator.label|lower|capfirst }}</p>
-      <p class="tile-note">{{ indicator.population }} · n = {{ estimate.n|floatformat:"0g" }}</p>
-    </div>
-    {% endwith %}
-    <div class="tiles">
-      {% for indicator, estimate in tiles %}
-      <div class="tile">
-        <p class="tile-label">{{ indicator.label }}</p>
-        <p class="tile-value">{{ estimate.pct|floatformat:1 }}&#8239;%</p>
-        <p class="tile-note">{{ indicator.population }}</p>
+<div class="split wrap">
+  <div class="stage">
+    <form class="controls" method="get" action="{% url 'soins:accueil' %}" aria-label="Indicateur affiché sur la carte">
+      <fieldset>
+        <legend>Indicateur</legend>
+        <div class="seg">
+          {% for name, indicator in indicators.items %}
+          <label><input type="radio" name="indicateur" value="{{ name }}"{% if indicator == shown %} checked{% endif %}><span>{% if name == "renoncement_cout" %}Renoncement (coût){% else %}Sans couverture (18-64 ans){% endif %}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <input type="hidden" name="etat" value="{{ abbr }}">
+      <button type="submit" class="no-js-only">Afficher</button>
+    </form>
+
+    <figure class="map-card">
+      <figcaption class="map-head">
+        <strong>Cliquez un État</strong>
+        <span id="map-unit">{{ shown.label }}, en %</span>
+      </figcaption>
+      <svg id="map" class="tile-map" viewBox="0 0 {{ grid.0 }} {{ grid.1 }}" role="group" aria-label="Carte en tuiles des États : {{ shown.label|lower }}">
+        {% for t in tiles %}
+        {% if t.pct is None %}
+        <g class="tile tile-empty"><title>{{ t.label }}</title><rect x="{{ t.x }}" y="{{ t.y }}" width="40" height="40" rx="6"/><text x="{{ t.x|add:20 }}" y="{{ t.y|add:24 }}" aria-hidden="true">{{ t.abbr }}</text></g>
+        {% else %}
+        <a href="?indicateur={{ data.indicator }}&amp;etat={{ t.abbr }}#fiche" data-abbr="{{ t.abbr }}" aria-label="{{ t.label }}"{% if t.abbr == abbr %} aria-current="true"{% endif %}>
+          <g class="tile bin-{{ t.bin }}{% if t.abbr == abbr %} is-active{% endif %}"><title>{{ t.label }}</title><rect x="{{ t.x }}" y="{{ t.y }}" width="40" height="40" rx="6"/><text x="{{ t.x|add:20 }}" y="{{ t.y|add:24 }}" aria-hidden="true">{{ t.abbr }}</text></g>
+        </a>
+        {% endif %}
+        {% endfor %}
+      </svg>
+      <ul class="legend" id="legend" aria-label="Légende, en %">
+        {% for label in legend %}<li><i class="bin-{{ forloop.counter0 }}"></i>{{ label }}</li>{% endfor %}
+        <li><i class="bin-none"></i>Non enquêté</li>
+      </ul>
+    </figure>
+  </div>
+
+  <div class="side">
+    <p class="lead">Aux États-Unis, l'accès au médecin dépend de l'État où l'on vit. Choisissez-en un sur la carte : sa fiche le compare au pays.</p>
+
+    <article class="fiche" id="fiche" aria-labelledby="f-name">
+      <form class="state-picker" method="get" action="{% url 'soins:accueil' %}#fiche">
+        <input type="hidden" name="indicateur" value="{{ data.indicator }}">
+        <label for="id_etat">Autre État</label>
+        <select name="etat" id="id_etat">
+          {% for value, label in form.fields.etat.choices %}<option value="{{ value }}"{% if value == abbr %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="no-js-only">Voir</button>
+      </form>
+      <div aria-live="polite">
+        <p class="rank" id="f-rank">Rang {{ rank }} sur {{ count }} · {{ shown.label|lower }}</p>
+        <h2 class="fiche-name" id="f-name">{{ name }}</h2>
+      </div>
+      {% for m in measures %}
+      <div class="measure" data-indicator="{{ m.indicator.name }}">
+        <div class="measure-head">
+          <span>{{ m.indicator.label }}<small>{{ m.indicator.population }}</small></span>
+          <strong class="value">{{ m.pct|floatformat:1 }}&#8239;%</strong>
+        </div>
+        <div class="bullet" role="img" aria-label="{{ m.pct|floatformat:1 }} % contre {{ m.national_text }} pour l'ensemble du pays">
+          <i style="width: {{ m.width|floatformat:"2u" }}%"></i><b style="left: {{ m.national_pos|floatformat:"2u" }}%"></b>
+        </div>
+        <small class="cmp">{{ m.comparison }}. Trait vertical : États-Unis.</small>
       </div>
       {% endfor %}
+    </article>
+    {{ data|json_script:"atlas-data" }}
+
+    <div class="story">
+      <section class="reveal-me" aria-labelledby="revenu-titre">
+        <p class="kicker">Partout, le même escalier</p>
+        <h2 id="revenu-titre">Le revenu, première frontière</h2>
+        <p>Plus le revenu du foyer est bas, plus la part d'adultes sans assurance est élevée : {{ revenu_low.pct|floatformat:1 }}&#8239;% sous 15 000 $ par an, {{ revenu_high.pct|floatformat:1 }}&#8239;% à 200 000 $ et plus.</p>
+        {% include "soins/_bars.html" with rows=revenu title="Sans aucune couverture, selon le revenu annuel du foyer" subtitle="Adultes de 18 à 64 ans, 49 États et DC, en %" %}
+      </section>
+      <section class="reveal-me" aria-labelledby="origine-titre">
+        <p class="kicker">Et selon l'origine</p>
+        <h2 id="origine-titre">Un adulte hispanique sur quatre</h2>
+        <p>{{ hispanic.pct|floatformat:1 }}&#8239;% des adultes hispaniques de 18 à 64 ans n'ont aucune assurance, contre {{ white.pct|floatformat:1 }}&#8239;% des adultes blancs non hispaniques.</p>
+        {% include "soins/_bars.html" with rows=origine title="Sans aucune couverture, selon l'origine" subtitle="Adultes de 18 à 64 ans, 49 États et DC, en %" %}
+      </section>
+      <section class="band cta reveal-me" aria-labelledby="loin-titre">
+        <h2 id="loin-titre">Aller plus loin</h2>
+        <ul class="links">
+          <li><a href="{% url 'soins:carte' %}"><span>Dix indicateurs, État par État</span><span aria-hidden="true">→</span></a></li>
+          <li><a href="{% url 'soins:gradient' %}"><span>Revenu, diplôme, âge, origine</span><span aria-hidden="true">→</span></a></li>
+          <li><a href="{% url 'soins:profil' %}"><span>Le portrait des non-assurés</span><span aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
     </div>
   </div>
-</section>
-
-<section aria-labelledby="explorer">
-  <h2 id="explorer" class="section-title">Explorer</h2>
-  <div class="cards">
-    <a class="card" href="{% url 'soins:carte' %}">
-      <h3>Carte des États</h3>
-      <p>De Hawaï au Texas, la part d'adultes sans couverture santé varie du simple au sextuple.</p>
-    </a>
-    <a class="card" href="{% url 'soins:gradient' %}">
-      <h3>Inégalités sociales</h3>
-      <p>Revenu, diplôme, âge, origine : comment chaque indicateur évolue d'un groupe à l'autre.</p>
-    </a>
-    <a class="card" href="{% url 'soins:profil' %}">
-      <h3>Qui sont les non-assurés ?</h3>
-      <p>Le profil des adultes de 18 à 64 ans sans aucune couverture, comparé à celui des assurés.</p>
-    </a>
-  </div>
-</section>
+</div>
 {% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'soins/accueil.js' %}" defer></script>{% endblock %}

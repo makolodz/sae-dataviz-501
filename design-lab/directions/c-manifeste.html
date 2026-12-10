@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Manifeste — Accès aux soins aux États-Unis</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  /* Direction C — manifeste calme : ciel cobalt granuleux, phrase révélée au défilement,
+     deux graisses dans la même phrase. Cobalt = interface ; données en vert (les collines). */
+  :root {
+    --page: #f6f8fb; --surface: #ffffff; --ink: #0b1220; --ink-2: #536076; --grid: #e3e8ef;
+    --sky: #0a5fd0; --sky-ink: #f3f6fb; --accent: #0a5fd0; --on-dark: #ffffff; --data: #2f7d32; --hill: #3f8f3a;
+    --ramp-0: #e2f1dc; --ramp-1: #b2dba3; --ramp-2: #79bb69; --ramp-3: #3f8f3a; --ramp-4: #1c5a1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #070d18; --surface: #0e1626; --ink: #e8edf5; --ink-2: #93a0b5; --grid: #1f2a3d;
+      --sky: #0b2f6b; --sky-ink: #e8edf5; --accent: #78aef5; --on-dark: #0b1a0b; --data: #7fcf6f; --hill: #1d4a1f;
+      --ramp-0: #15301a; --ramp-1: #1f5226; --ramp-2: #367a38; --ramp-3: #6fb562; --ramp-4: #b6e3a8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.6 "Schibsted Grotesk", system-ui, sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+
+  /* Hero : ciel cobalt, grain, colline */
+  .hero { position: relative; background: var(--sky); color: var(--sky-ink); min-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; opacity: .32; mix-blend-mode: soft-light; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  header { position: relative; display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+  .logo { font-weight: 800; text-decoration: none; letter-spacing: -.01em; }
+  header nav { display: flex; gap: 1.75rem; font-size: .95rem; }
+  header nav a { text-decoration: none; opacity: .85; }
+  header nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .hero-body { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 14vh; }
+  .hero h1 { font-weight: 400; font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5rem); line-height: 1.02; letter-spacing: -.035em; max-width: 15ch; margin: 0; }
+  .hero h1 b { font-weight: 800; }
+  .hero-meta { display: flex; gap: 2.5rem; margin-top: 2.5rem; font-size: .95rem; flex-wrap: wrap; }
+  .hero-meta strong { display: block; font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .hill { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 16vh; color: var(--hill); }
+
+  /* Manifeste révélé mot par mot */
+  .manifesto { padding-block: 22vh; }
+  .manifesto p { font-size: clamp(1.8rem, 1rem + 2.6vw, 3.4rem); line-height: 1.15; letter-spacing: -.025em; max-width: 22ch; margin: 0 auto; font-weight: 400; }
+  .manifesto b { font-weight: 800; }
+  .w { opacity: .16; transition: opacity .25s; }
+  .w.on { opacity: 1; }
+  .manifesto small { display: block; max-width: 60ch; margin: 2rem auto 0; font-size: .85rem; color: var(--ink-2); letter-spacing: 0; line-height: 1.5; }
+
+  .panel { background: var(--surface); border-radius: 14px; padding: 2rem; display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; margin-bottom: 1.5rem; }
+  h2 { font-size: 2rem; line-height: 1.1; letter-spacing: -.025em; font-weight: 800; margin: 0 0 1rem; }
+  .panel p { color: var(--ink-2); margin: 0 0 1rem; }
+  .fig-title { font-weight: 800; color: var(--ink) !important; margin: 0 0 .2rem !important; }
+  .fig-sub { font-size: .85rem; margin: 0 0 .75rem !important; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: var(--ink-2); margin-top: .75rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend-item i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .tile text { pointer-events: none; }
+
+  .cta { text-align: left; padding-block: 6rem 5rem; }
+  .cta p { font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); letter-spacing: -.025em; line-height: 1.15; max-width: 24ch; margin: 0 0 1.5rem; }
+  .cta a { font-weight: 800; font-size: 1.15rem; color: var(--accent); text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+  .cta a:hover { border-bottom-width: 4px; }
+  footer { font-size: .8rem; color: var(--ink-2); padding-block: 1.5rem 3rem; border-top: 1px solid var(--grid); }
+
+  @media (max-width: 860px) { .panel { grid-template-columns: 1fr; padding: 1.25rem; } header nav { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .w { opacity: 1; transition: none; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="wrap" style="position:relative;flex:1;display:flex;flex-direction:column">
+    <header>
+      <a class="logo" href="#">Accès aux soins</a>
+      <nav aria-label="Navigation principale"><a href="#">Carte des États</a><a href="#">Inégalités</a><a href="#">Non-assurés</a><a href="#">Méthodologie</a></nav>
+    </header>
+    <div class="hero-body">
+      <h1>Aux États-Unis, <b>se soigner</b> dépend d'abord de <b>son assurance</b>.</h1>
+      <div class="hero-meta">
+        <div><strong>11,1 %</strong>des 18-64 ans sans couverture</div>
+        <div><strong>12,4 %</strong>ont renoncé au médecin, faute d'argent</div>
+        <div><strong>457 670</strong>adultes interrogés en 2024</div>
+      </div>
+    </div>
+  </div>
+  <svg class="hill" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C 240 40 420 60 640 96 S 1080 150 1440 70 L1440 160 L0 160 Z" fill="currentColor"/></svg>
+</section>
+
+<main>
+  <section class="manifesto wrap" aria-label="En une phrase">
+    <p id="reveal">Un adulte sur <b>huit</b> a renoncé à voir un médecin à cause du <b>coût</b>. Chez les plus modestes, c'est <b>un sur quatre</b>. Au Texas, près d'<b>un adulte sur cinq</b> en âge de travailler n'a <b>aucune</b> assurance.</p>
+    <small>12,4 % des adultes (49 États et DC) ; 25,5 % sous 15 000 $ de revenu annuel ; 19,0 % des Texans de 18 à 64 ans. Source : CDC, BRFSS 2024, estimations pondérées.</small>
+  </section>
+
+  <div class="wrap">
+    <section class="panel">
+      <div>
+        <h2>Une géographie de l'assurance</h2>
+        <p>Du Massachusetts, où l'assurance est obligatoire depuis 2006, au Texas, qui n'a pas étendu Medicaid : l'écart va de 1 à 6.</p>
+        <p class="fig-title">18-64 ans sans aucune couverture, par État</p>
+        <p class="fig-sub">En %. Tuile pointillée : Tennessee, non enquêté en 2024.</p>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="map"></div>
+    </section>
+    <section class="panel">
+      <div>
+        <h2>Le revenu, marche après marche</h2>
+        <p>Chaque tranche de revenu en plus réduit la part des non-assurés. Le décrochage le plus net se fait entre 35 000 et 100 000 dollars.</p>
+      </div>
+      <figure style="margin:0">
+        <p class="fig-title">Sans aucune couverture, selon le revenu annuel du foyer</p>
+        <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+        <div id="gradient"></div>
+      </figure>
+    </section>
+
+    <section class="cta">
+      <p>Dix indicateurs, cinquante territoires, sept critères sociaux. À vous de chercher.</p>
+      <a href="#">Explorer la carte des États →</a>
+    </section>
+    <footer>Source : CDC, BRFSS 2024. Données publiques. Prototype de direction C.</footer>
+  </div>
+</main>
+
+<script src="../data.js"></script>
+<script src="../lab.js"></script>
+<script>
+  window.draw = function () {
+    var d = window.BRFSS, t = [6, 8, 10, 13];
+    Lab.tileMap(document.getElementById("map"), { values: d.etats.sans_couverture_18_64, names: d.names, thresholds: t, gap: 4, radius: 20, font: "Schibsted Grotesk", label: "Carte en tuiles : part des 18-64 ans sans couverture par État" });
+    Lab.legend(document.getElementById("legend"), t);
+    Lab.gradient(document.getElementById("gradient"), d.revenu.sans_couverture_18_64, { kind: "dots", short: Lab.SHORT_INCOME, height: 300, font: "Schibsted Grotesk" });
+  };
+  // Révélation mot par mot, pilotée par la position de défilement.
+  (function () {
+    var p = document.getElementById("reveal");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var walk = function (node) {
+      Array.from(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+            var s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else { walk(n); }
+      });
+    };
+    walk(p);
+    var words = p.querySelectorAll(".w");
+    var update = function () {
+      var r = p.getBoundingClientRect(), vh = window.innerHeight;
+      var progress = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+      var n = Math.round(progress * words.length);
+      words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+    };
+    window.addEventListener("scroll", update, { passive: true }); update();
+  })();
+</script>
+</body>
+</html>

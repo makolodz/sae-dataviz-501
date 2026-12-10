@@ -6,7 +6,7 @@ Paramètres : chart_id, figure (dict Plotly), title, subtitle (optionnel), alt (
     <h2 class="chart-title">{{ title }}</h2>
     {% if subtitle %}<p class="chart-subtitle">{{ subtitle }}</p>{% endif %}
   </figcaption>
-  <div class="chart-plot" id="{{ chart_id }}" data-plotly="{{ chart_id }}-data" role="img" aria-label="{{ alt }}"></div>
+  <div class="chart-scroll"><div class="chart-plot" id="{{ chart_id }}" data-plotly="{{ chart_id }}-data" role="img" aria-label="{{ alt }}"></div></div>
   {% with data_id=chart_id|add:"-data" %}{{ figure|json_script:data_id }}{% endwith %}
   <noscript><p class="note">Le graphique nécessite JavaScript ; les valeurs sont dans le tableau ci-dessous.</p></noscript>
 </figure>

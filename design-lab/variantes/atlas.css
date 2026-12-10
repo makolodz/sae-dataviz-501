@@ -1,0 +1,66 @@
+/* Socle commun de la direction B « Atlas » : jetons, typographie, carte, bandeau.
+   Papier crème, encre marine ; corail = interface ; données en bleu marine. */
+:root {
+  --paper: #f3eee3; --surface: #f3eee3; --raised: #fbf8f1; --ink: #10213f; --ink-2: #4f5b70; --grid: #d9d1c1;
+  --accent: #b23c24; --on-dark: #ffffff; --data: #1f4f94; --band: #10213f; --band-ink: #f3eee3;
+  --ramp-0: #dde7f3; --ramp-1: #a8c2e4; --ramp-2: #6b95cd; --ramp-3: #3866ab; --ramp-4: #163d78;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --text: "Instrument Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0c1628; --surface: #0c1628; --raised: #111e35; --ink: #ece6d8; --ink-2: #9aa5b8; --grid: #24324b;
+    --accent: #ff7a5c; --on-dark: #0c1628; --data: #8fb6ee; --band: #ece6d8; --band-ink: #0c1628;
+    --ramp-0: #18305a; --ramp-1: #24498a; --ramp-2: #3d6fba; --ramp-3: #78a3e0; --ramp-4: #bcd3f4;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--base, 17px)/1.6 var(--text); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: .5rem 1rem; z-index: 10; }
+
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
+.logo { font-family: var(--display); font-weight: var(--display-weight, 900); font-size: 1.4rem; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+.logo span { color: var(--accent); }
+.site-header nav { display: flex; gap: 1.5rem; flex-wrap: wrap; font-weight: 500; font-size: .92rem; }
+.site-header nav a { text-decoration: none; }
+.site-header nav a:hover, .site-header nav a[aria-current] { color: var(--accent); }
+
+.giant { font-family: var(--display); font-weight: var(--display-weight, 900); text-transform: uppercase; line-height: .82; letter-spacing: -.01em; margin: 0; }
+.giant .outline { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.display { font-family: var(--display); font-weight: var(--display-weight, 900); text-transform: uppercase; line-height: .95; letter-spacing: 0; }
+.num-xl { font-family: var(--display); font-weight: var(--display-weight, 900); line-height: .9; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kicker { font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .5rem; }
+.muted { color: var(--ink-2); }
+
+.map-card { background: var(--paper); padding: 1.25rem 1.25rem 1rem; border-radius: 6px; outline: 2px solid var(--ink); }
+.map-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-size: .85rem; color: var(--ink-2); margin-bottom: .75rem; }
+.map-head strong { color: var(--ink); font-size: 1rem; }
+.tile text { pointer-events: none; }
+.tile rect { transition: stroke-width .12s; }
+.tile:hover rect, a:focus-visible .tile rect, .tile.is-active rect { stroke: var(--accent); stroke-width: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: var(--ink-2); margin-top: .75rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+.legend-item i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+figure { margin: 0; }
+.fig-title { font-weight: 700; margin: 0 0 .2rem; }
+.fig-sub { font-size: .85rem; color: var(--ink-2); margin: 0 0 .5rem; }
+details.data { margin-top: .75rem; font-size: .88rem; }
+details.data summary { cursor: pointer; color: var(--ink-2); }
+details.data table { border-collapse: collapse; margin-top: .5rem; }
+details.data td, details.data th { padding: .2rem .9rem .2rem 0; border-bottom: 1px solid var(--grid); text-align: left; }
+details.data td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+.wave { display: block; width: 100%; height: 24px; color: var(--ink-2); }
+
+.band { background: var(--band); color: var(--band-ink); }
+.band a:hover { color: var(--accent); }
+.links { list-style: none; margin: 0; padding: 0; }
+.links a { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); text-decoration: none; font-weight: 500; font-size: 1.1rem; }
+.site-footer { font-size: .8rem; color: var(--ink-2); padding-block: 1.5rem 3rem; }

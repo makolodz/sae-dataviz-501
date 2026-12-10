@@ -1,19 +1,22 @@
 {% extends "soins/base.html" %}
 {% block title %}Qui sont les non-assurés ?{% endblock %}
 {% block content %}
-<h1>Qui sont les non-assurés ?</h1>
-{% include "soins/_filters.html" %}
-<p class="lead">
+<div class="page wrap">
+<header class="page-head">
+  <h1 class="giant">Qui sont les non-assurés&nbsp;?</h1>
+  {% include "soins/_filters.html" %}
+  <p class="lead">
   Répartition par {{ dimension.label|lower }} des adultes de 18 à 64 ans <strong>sans aucune couverture santé</strong>
   ({{ n_uninsured|floatformat:"0g" }} répondants), comparée à celle des adultes du même âge <strong>couverts</strong> ({{ n_insured|floatformat:"0g" }} répondants).
   Une catégorie surreprésentée chez les non-assurés est plus exposée au risque de ne pas être couverte.
-</p>
+  </p>
+</header>
 
 {% include "soins/_chart.html" with chart_id="profil" figure=figure title=chart_title subtitle="Chaque couleur totalise 100 %." alt="Barres groupées comparant la répartition des non-assurés et des assurés ; les valeurs détaillées sont dans le tableau ci-dessous." %}
 
 <details class="data-table">
   <summary>Voir les données</summary>
-  <table>
+  <div class="table-scroll"><table>
     <caption>Répartition pondérée (%) par {{ dimension.label|lower }}, adultes de 18 à 64 ans</caption>
     <thead><tr><th scope="col">{{ dimension.label }}</th><th scope="col" class="num">Sans couverture</th><th scope="col" class="num">Avec couverture</th></tr></thead>
     <tbody>
@@ -21,7 +24,8 @@
       <tr><th scope="row">{{ unins.label }}</th><td class="num">{{ unins.pct|floatformat:1 }}</td><td class="num">{% if ins %}{{ ins.pct|floatformat:1 }}{% else %}—{% endif %}</td></tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </details>
+</div>
 {% endblock %}
 {% block scripts %}{% include "soins/_scripts.html" %}{% endblock %}

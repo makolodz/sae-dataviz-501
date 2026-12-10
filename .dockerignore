@@ -25,3 +25,7 @@ data/docs
 # Microdonnées brutes (BRFSS ~1 Go)
 **/*.XPT
 **/*.xpt
+# Processus de design : prototypes et brief, jamais dans l'image
+design-lab
+brief.md
+.claude

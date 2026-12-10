@@ -1,8 +1,11 @@
 {% extends "soins/base.html" %}
 {% block title %}Méthodologie{% endblock %}
 {% block content %}
+<div class="page wrap">
 <article class="prose">
-  <h1>Méthodologie et limites</h1>
+  <header class="page-head">
+    <h1 class="giant">Méthodologie et limites</h1>
+  </header>
 
   <h2>Source</h2>
   <p>
@@ -30,6 +33,13 @@
   </table>
   </div>
 
+  <h2>Crédits</h2>
+  <ul>
+    <li><strong>Photographie de l'accueil</strong> : salle d'attente, par <a href="https://unsplash.com/fr/photos/fauteuils-rembourres-marron-et-blanc-FFA8yd4OynY">smallbox sur Unsplash</a> (licence Unsplash), recadrée et passée en bichromie.</li>
+    <li><strong>Polices</strong> : Big Shoulders Display et Instrument Sans, sous licence SIL Open Font License 1.1, hébergées par ce site.</li>
+    <li><strong>Graphiques</strong> : Plotly ; carte en tuiles et barres de l'accueil dessinées en HTML et SVG.</li>
+  </ul>
+
   <h2>Limites</h2>
   <ul>
     <li><strong>Déclaratif.</strong> Toutes les réponses sont déclarées par les personnes interrogées, par téléphone.</li>
@@ -37,4 +47,5 @@
     <li><strong>Incertitude.</strong> Ces valeurs sont des estimations issues d'un échantillon. Les intervalles de confiance, calculés selon le plan de sondage, seront ajoutés dans une prochaine version ; d'ici là, les petits effectifs (indiqués au survol et dans les tableaux) appellent à la prudence.</li>
   </ul>
 </article>
+</div>
 {% endblock %}
