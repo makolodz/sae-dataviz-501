@@ -26,3 +26,7 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Microdonnées brutes (BRFSS ~1 Go) : jamais versionnées ni embarquées
+*.XPT
+*.xpt

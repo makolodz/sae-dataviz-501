@@ -26,13 +26,13 @@ WORKDIR /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     --mount=type=bind,source=uv.lock,target=uv.lock \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-default-groups --no-install-project
 
 COPY . .
 
 # La clé ci-dessous ne sert qu'au build et n'est pas conservée dans l'image finale.
-# La base SQLite est créée ici puis livrée en lecture seule.
-# Ajouter ici le chargement des données de data/ (commande de gestion dédiée).
+# La base SQLite (tables internes de Django) est créée ici puis livrée en lecture
+# seule. Les données BRFSS sont le Parquet versionné dans data/, lu par DuckDB.
 RUN export DJANGO_SECRET_KEY=build-only-not-used-at-runtime \
     && /app/.venv/bin/python manage.py collectstatic --noinput \
     && /app/.venv/bin/python manage.py migrate --noinput \
