@@ -1,0 +1,29 @@
+{% extends "soins/base.html" %}
+{% block title %}Inégalités sociales{% endblock %}
+{% block content %}
+<h1>Inégalités sociales</h1>
+{% include "soins/_filters.html" %}
+<p class="lead">
+  Quatre indicateurs d'accès aux soins selon {{ dimension.label|lower }}, sur l'ensemble des 49 États et du District de Columbia.
+  Chaque panneau a sa propre échelle ; le trait horizontal gris indique la valeur nationale.
+</p>
+
+{% include "soins/_chart.html" with chart_id="gradient" figure=figure title=chart_title alt="Quatre petits graphiques en lignes, un par indicateur ; les valeurs détaillées sont dans le tableau ci-dessous." %}
+
+<details class="data-table">
+  <summary>Voir les données</summary>
+  <table>
+    <caption>Prévalences pondérées (%) selon {{ dimension.label|lower }}</caption>
+    <thead>
+      <tr><th scope="col">{{ dimension.label }}</th>{% for indicator, _, _ in panels %}<th scope="col" class="num">{{ indicator.label }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for label, cells in table %}
+      <tr><th scope="row">{{ label }}</th>{% for e in cells %}<td class="num">{% if e %}{{ e.pct|floatformat:1 }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+      <tr class="total"><th scope="row">Ensemble</th>{% for _, _, national in panels %}<td class="num">{{ national.pct|floatformat:1 }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</details>
+{% endblock %}
+{% block scripts %}{% include "soins/_scripts.html" %}{% endblock %}

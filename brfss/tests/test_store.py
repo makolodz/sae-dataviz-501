@@ -57,6 +57,22 @@ def test_filters(store: BrfssStore) -> None:
     assert {e.code: e.pct for e in both} == {15: pytest.approx(0.0), 48: pytest.approx(100.0)}
 
 
+def test_composition(store: BrfssStore) -> None:
+    # Concernés (renoncement_cout = 1) : Texas poids 1, Hawaï poids 4 -> 20 % / 80 %
+    result = {e.code: e for e in store.composition("etat", "renoncement_cout", 1)}
+    assert result[48].pct == pytest.approx(20.0)
+    assert result[15].pct == pytest.approx(80.0)
+    assert sum(e.pct for e in result.values()) == pytest.approx(100.0)
+    # Non concernés, femmes uniquement : un seul répondant (Texas)
+    [only] = store.composition("etat", "renoncement_cout", 0, filters={"sexe": [2]})
+    assert (only.code, only.pct, only.n) == (48, pytest.approx(100.0), 1)
+
+
+def test_composition_rejects_invalid_value(store: BrfssStore) -> None:
+    with pytest.raises(UnknownVariableError, match="Valeur"):
+        store.composition("etat", "renoncement_cout", 2)
+
+
 def test_row_count(store: BrfssStore) -> None:
     assert store.row_count() == 5
 

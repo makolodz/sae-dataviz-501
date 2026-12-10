@@ -9,7 +9,16 @@ Docker publique.
 docker run --rm -p 8000:8000 <namespace>/sae-dataviz-501:latest
 ```
 
-Puis ouvrir <http://localhost:8000>. L'image est disponible pour `linux/amd64`
+Puis ouvrir <http://localhost:8000>.
+
+| Page | Contenu |
+|---|---|
+| `/` | Chiffres clés nationaux |
+| `/carte/` | Carte des États et classement, pour chacun des 10 indicateurs |
+| `/inegalites/` | Quatre indicateurs selon le revenu, le diplôme, l'âge, l'origine, le milieu ou le sexe |
+| `/non-assures/` | Profil des 18-64 ans sans couverture santé, comparé aux assurés |
+| `/methodologie/` | Source, calculs, définitions des indicateurs et limites |
+| `/api/prevalence/` | API JSON : `?indicateur=…&par=…&<dimension>=<code>` (ex. `?indicateur=renoncement_cout&par=revenu&etat=48`) | L'image est disponible pour `linux/amd64`
 et `linux/arm64` (Mac Apple Silicon).
 
 | Variable | Défaut | Rôle |

@@ -1,0 +1,52 @@
+{% extends "soins/base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<section class="intro">
+  <p class="eyebrow">Enquête BRFSS 2024 · 457 670 adultes interrogés</p>
+  <h1>Se soigner aux États-Unis : qui reste à la porte ?</h1>
+  <p class="lead">
+    Sans système de santé universel, l'accès aux soins dépend de l'assurance, du revenu et de l'État de résidence.
+    Ce site explore ces écarts à partir de l'enquête téléphonique annuelle du CDC sur la santé des adultes américains.
+  </p>
+</section>
+
+<section aria-labelledby="chiffres-cles">
+  <h2 id="chiffres-cles" class="section-title">Chiffres clés, 49 États et DC</h2>
+  <div class="figures">
+    {% with indicator=hero.0 estimate=hero.1 %}
+    <div class="hero-figure">
+      <p class="hero-value">{{ estimate.pct|floatformat:1 }}&#8239;%</p>
+      <p class="hero-label">{{ indicator.label|lower|capfirst }}</p>
+      <p class="tile-note">{{ indicator.population }} · n = {{ estimate.n|floatformat:"0g" }}</p>
+    </div>
+    {% endwith %}
+    <div class="tiles">
+      {% for indicator, estimate in tiles %}
+      <div class="tile">
+        <p class="tile-label">{{ indicator.label }}</p>
+        <p class="tile-value">{{ estimate.pct|floatformat:1 }}&#8239;%</p>
+        <p class="tile-note">{{ indicator.population }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="explorer">
+  <h2 id="explorer" class="section-title">Explorer</h2>
+  <div class="cards">
+    <a class="card" href="{% url 'soins:carte' %}">
+      <h3>Carte des États</h3>
+      <p>De Hawaï au Texas, la part d'adultes sans couverture santé varie du simple au sextuple.</p>
+    </a>
+    <a class="card" href="{% url 'soins:gradient' %}">
+      <h3>Inégalités sociales</h3>
+      <p>Revenu, diplôme, âge, origine : comment chaque indicateur évolue d'un groupe à l'autre.</p>
+    </a>
+    <a class="card" href="{% url 'soins:profil' %}">
+      <h3>Qui sont les non-assurés ?</h3>
+      <p>Le profil des adultes de 18 à 64 ans sans aucune couverture, comparé à celui des assurés.</p>
+    </a>
+  </div>
+</section>
+{% endblock %}
