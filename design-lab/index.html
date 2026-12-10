@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design-lab · Accès aux soins</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root { --bg: #f7f7f5; --ink: #151515; --ink-2: #626262; --line: #dcdcd8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121212; --ink: #eeeeea; --ink-2: #9a9a96; --line: #2c2c2c; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  main { width: min(880px, 100% - 2.5rem); margin: 3rem auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  p.intro { color: var(--ink-2); margin: 0 0 2rem; }
+  ol { list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: d; }
+  li { border-top: 1px solid var(--line); padding: 1.1rem 0; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; }
+  li::before { counter-increment: d; content: counter(d, upper-alpha); font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  a { color: inherit; font-weight: 700; font-size: 1.15rem; }
+  li p { margin: .2rem 0 0; color: var(--ink-2); }
+  small { display: block; color: var(--ink-2); margin-top: 2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 style="margin-top:0">Étape 2 : 3 variantes d'Atlas (B)</h1>
+  <p class="intro">Même esthétique que la direction B retenue (titre géant, carte-sommaire, crème, marine et corail) ; seule la composition change. Quatre chapitres de contenu réel dans chaque variante.</p>
+  <ol>
+    <li><div><a href="variantes/b1-recit.html">Récit</a><p>Un long article : titre géant, raccourcis en pilules, quatre chapitres numérotés dans une colonne de lecture, graphiques qui sortent de la colonne. Le plus narratif, pour le grand public.</p></div></li>
+    <li><div><a href="variantes/b2-registre.html">Registre</a><p>Un index latéral fixe suit le défilement (chapitre courant, chiffre clé, mini-carte) ; à droite, des fiches réglées avec ligne d'en-tête, texte et graphique côte à côte. Le plus structuré.</p></div></li>
+    <li><div><a href="variantes/b3-carte-fiche.html">Carte et fiche</a><p>La carte reste fixe à gauche et sert de sommaire : un clic sur un État ouvre sa fiche (valeur, rang, écart au pays) ; sélecteur d'indicateur au-dessus. Le récit défile sous la fiche. Le plus exploratoire.</p></div></li>
+  </ol>
+  <h1 style="margin-top:3.5rem">Étape 1 : 5 directions</h1>
+  <p class="intro">Famille « éditorial data-journalisme ». Même contenu et mêmes données réelles (BRFSS 2024) dans les cinq pages ; seule la direction visuelle change. Chaque page a son mode clair et son mode sombre.</p>
+  <ol>
+    <li><div><a href="directions/a-quotidien.html">Le Quotidien</a><p>Une de journal grand format : serif de titrage, filets doubles, colonnes et lettrine. Données en sarcelle, rouge réservé à l'interface. Le plus « presse sérieuse ».</p></div></li>
+    <li><div><a href="directions/b-atlas.html">Atlas</a><p>D'après Red Bulletin : titre géant condensé qui devient décor, carte cliquable posée dessus comme une île et servant de sommaire. Papier crème, marine et corail.</p></div></li>
+    <li><div><a href="directions/c-manifeste.html">Manifeste</a><p>D'après Primero : ciel cobalt granuleux, titre en deux graisses, phrase révélée mot par mot au défilement. Données en vert, comme les collines. Le plus calme.</p></div></li>
+    <li><div><a href="directions/d-galerie.html">Galerie</a><p>D'après Next Art AI : écran coupé en deux, la carte exposée comme une œuvre sur fond noir, interface blanche et légère, jaune acide et étiquettes entre crochets. Petits multiples.</p></div></li>
+    <li><div><a href="directions/e-annuaire.html">Annuaire</a><p>Recueil statistique à la suisse : grille visible, réglets, chiffre géant étroit, tableaux en monospace. Données en gris, orange pour l'interface. Le plus « rigueur ».</p></div></li>
+  </ol>
+  <small>Prototypes : polices chargées depuis Google Fonts pour l'exploration (auto-hébergées à l'intégration). Les graphiques sont des esquisses SVG ; le site final garde Plotly.</small>
+</main>
+</body>
+</html>

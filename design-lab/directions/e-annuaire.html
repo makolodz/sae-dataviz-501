@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E · Annuaire — Accès aux soins aux États-Unis</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Direction E — annuaire statistique : grille suisse visible, réglets, chiffres en mono.
+     Données en gris (une seule teinte neutre), orange réservé à l'interface. */
+  :root {
+    --page: #ffffff; --surface: #ffffff; --ink: #111111; --ink-2: #5e5e5e; --grid: #e6e6e6; --guide: rgba(255, 79, 0, .05);
+    --accent: #e84800; --on-dark: #ffffff; --data: #2b2b2b;
+    --ramp-0: #e6e6e6; --ramp-1: #bdbdbd; --ramp-2: #8f8f8f; --ramp-3: #5c5c5c; --ramp-4: #1f1f1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0e0e0e; --surface: #0e0e0e; --ink: #f2f2f2; --ink-2: #9a9a9a; --grid: #262626; --guide: rgba(255, 110, 50, .035);
+      --accent: #ff7a3d; --on-dark: #111111; --data: #dcdcdc;
+      --ramp-0: #2a2a2a; --ramp-1: #4d4d4d; --ramp-2: #7d7d7d; --ramp-3: #b3b3b3; --ramp-4: #ececec;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 Archivo, system-ui, sans-serif; font-variation-settings: "wdth" 100; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: "IBM Plex Mono", monospace; font-size: .78rem; }
+  .wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; position: relative; }
+  /* Colonnes de la grille, visibles en filigrane */
+  .grid-bg { position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: repeating-linear-gradient(90deg, transparent 0 calc((min(1240px, 100vw - 2.5rem) - 11 * 20px) / 12), var(--guide) 0 calc((min(1240px, 100vw - 2.5rem) - 11 * 20px) / 12 + 20px));
+    width: min(1240px, 100vw - 2.5rem); margin-inline: auto; }
+  .g12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+
+  header { border-bottom: 2px solid var(--ink); padding-block: 1rem .75rem; align-items: end; }
+  .logo { grid-column: span 4; font-weight: 800; font-variation-settings: "wdth" 125; text-transform: uppercase; letter-spacing: .01em; text-decoration: none; font-size: 1.05rem; }
+  header nav { grid-column: 6 / span 7; display: flex; justify-content: space-between; }
+  header nav a { text-decoration: none; }
+  header nav a:hover, header nav a[aria-current] { color: var(--accent); }
+
+  .ruler { height: 10px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px); opacity: .5; margin-top: 2px; }
+
+  .hero { padding-block: 2.5rem 3rem; border-bottom: 1px solid var(--ink); }
+  .sec-no { grid-column: span 2; color: var(--accent); }
+  .hero-num { grid-column: 3 / span 6; font-weight: 900; font-variation-settings: "wdth" 62; font-size: clamp(8rem, 3rem + 20vw, 20rem); line-height: .78; letter-spacing: -.02em; margin: 0; font-variant-numeric: tabular-nums; }
+  .hero-num sup { font-size: .32em; vertical-align: top; font-weight: 600; margin-left: .05em; }
+  .hero-side { grid-column: 9 / span 4; align-self: end; }
+  .hero-side h1 { font-weight: 700; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 1rem; }
+  .hero-side p { margin: 0 0 .75rem; color: var(--ink-2); }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 1rem 0 0; border-top: 1px solid var(--ink); padding-top: .75rem; }
+  dl.facts dt { color: var(--ink-2); }
+  dl.facts dd { margin: 0; text-align: right; font-weight: 600; }
+
+  section.block { padding-block: 2.5rem; border-bottom: 1px solid var(--ink); }
+  h2 { grid-column: 3 / span 4; font-weight: 800; font-variation-settings: "wdth" 85; font-size: 2.2rem; line-height: 1; text-transform: uppercase; margin: 0; }
+  .block-text { grid-column: 3 / span 4; color: var(--ink-2); }
+  .block-fig { grid-column: 7 / span 6; }
+  .fig-title { font-weight: 700; margin: 0; }
+  .fig-sub { color: var(--ink-2); margin: .1rem 0 .75rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--ink-2); margin-top: .5rem; font-family: "IBM Plex Mono", monospace; font-size: .72rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend-item i { width: 12px; height: 12px; display: inline-block; }
+  .tile text { pointer-events: none; }
+  .tile:hover rect { stroke: var(--accent); stroke-width: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: .82rem; margin-top: 1rem; }
+  th { text-align: left; font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--ink); padding: .3rem 0; }
+  td { border-bottom: 1px solid var(--grid); padding: .32rem 0; }
+  td.v { text-align: right; width: 4.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  td.bar { width: 45%; padding-left: 1rem; }
+  td.bar i { display: block; height: 8px; background: var(--data); border-radius: 0 2px 2px 0; }
+  tr.sep td { border: 0; color: var(--ink-2); text-align: center; padding: .2rem; }
+
+  .cta { padding-block: 2rem 3rem; }
+  .cta a { grid-column: span 4; display: block; text-decoration: none; border-top: 2px solid var(--ink); padding-top: .75rem; }
+  .cta a .mono { color: var(--accent); }
+  .cta a strong { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.2; margin: .4rem 0 .3rem; }
+  .cta a:hover strong { color: var(--accent); }
+  .cta a span:last-child { color: var(--ink-2); }
+  footer { color: var(--ink-2); padding-block: 1rem 3rem; }
+
+  @media (max-width: 900px) {
+    .g12 > * { grid-column: 1 / -1 !important; }
+    header nav { flex-wrap: wrap; gap: .5rem 1rem; justify-content: flex-start; }
+    .grid-bg { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="g12">
+    <a class="logo" href="#">Accès aux soins / USA</a>
+    <nav class="mono" aria-label="Navigation principale"><a href="#" aria-current="page">00 Sommaire</a><a href="#">01 Carte</a><a href="#">02 Inégalités</a><a href="#">03 Non-assurés</a><a href="#">04 Méthode</a></nav>
+  </header>
+  <div class="ruler" aria-hidden="true"></div>
+
+  <section class="hero g12">
+    <div class="sec-no mono">00 — Chiffre clé<br>BRFSS 2024</div>
+    <p class="hero-num" aria-label="11,1 %">11,1<sup>%</sup></p>
+    <div class="hero-side">
+      <h1>des Américains de 18 à 64 ans n'ont aucune couverture santé.</h1>
+      <p>Ni assurance privée, ni Medicaid, ni programme public. Après 65 ans, Medicare couvre presque tout le monde.</p>
+      <dl class="facts mono">
+        <dt>Renoncement au médecin (coût)</dt><dd>12,4 %</dd>
+        <dt>Sans médecin attitré</dt><dd>16,8 %</dd>
+        <dt>Pas de bilan depuis 1 an</dt><dd>22,1 %</dd>
+        <dt>Adultes interrogés</dt><dd>457 670</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block g12">
+    <div class="sec-no mono">01 — Territoire</div>
+    <div style="grid-column: 3 / span 4">
+      <h2 style="grid-column:auto">De 3,3 % à 19,0 %</h2>
+      <p class="block-text" style="margin-top:1rem">Les cinq États les plus et les moins couverts. L'écart va de 1 à 6 entre Hawaï et le Texas.</p>
+      <table id="rank" aria-label="Classement : les 5 États les plus élevés et les 5 plus bas">
+        <thead><tr><th>État</th><th style="text-align:right">%</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <figure class="block-fig" style="margin:0">
+      <p class="fig-title">18-64 ans sans aucune couverture, par État</p>
+      <p class="fig-sub mono">En %. Tuile pointillée : Tennessee, non enquêté en 2024.</p>
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </figure>
+  </section>
+
+  <section class="block g12">
+    <div class="sec-no mono">02 — Revenu</div>
+    <div style="grid-column: 3 / span 4">
+      <h2 style="grid-column:auto">Un escalier social</h2>
+      <p class="block-text" style="margin-top:1rem">Chaque tranche de revenu réduit la part des non-assurés : 21,9 % sous 15 000 $, 1,8 % au-delà de 200 000 $.</p>
+    </div>
+    <figure class="block-fig" style="margin:0">
+      <p class="fig-title">Sans aucune couverture, selon le revenu annuel du foyer</p>
+      <p class="fig-sub mono">Adultes de 18 à 64 ans, en %</p>
+      <div id="gradient"></div>
+    </figure>
+  </section>
+
+  <nav class="cta g12" aria-label="Poursuivre">
+    <a href="#"><span class="mono">01 → Carte</span><strong>Dix indicateurs, État par État</strong><span>Couverture, renoncement, dépistages</span></a>
+    <a href="#"><span class="mono">02 → Inégalités</span><strong>Revenu, diplôme, âge, origine</strong><span>Quatre indicateurs, sept critères</span></a>
+    <a href="#"><span class="mono">03 → Non-assurés</span><strong>Le profil des sans-couverture</strong><span>Comparé à celui des assurés</span></a>
+  </nav>
+  <footer class="mono">Source : CDC, Behavioral Risk Factor Surveillance System 2024. Estimations pondérées. Prototype de direction E.</footer>
+</div>
+
+<script src="../data.js"></script>
+<script src="../lab.js"></script>
+<script>
+  window.draw = function () {
+    var d = window.BRFSS, t = [6, 8, 10, 13], v = d.etats.sans_couverture_18_64;
+    Lab.tileMap(document.getElementById("map"), { values: v, names: d.names, thresholds: t, gap: 2, radius: 0, font: "IBM Plex Mono", label: "Carte en tuiles : part des 18-64 ans sans couverture par État" });
+    Lab.legend(document.getElementById("legend"), t);
+    Lab.gradient(document.getElementById("gradient"), d.revenu.sans_couverture_18_64, { kind: "bars", height: 280, font: "IBM Plex Mono" });
+    var sorted = Object.keys(v).sort(function (a, b) { return v[b] - v[a]; });
+    var rows = sorted.slice(0, 5).concat(["…"], sorted.slice(-5));
+    var max = v[sorted[0]];
+    document.querySelector("#rank tbody").innerHTML = rows.map(function (s) {
+      if (s === "…") return '<tr class="sep"><td colspan="3">⋮ 40 autres</td></tr>';
+      return "<tr><td>" + d.names[s] + '</td><td class="v">' + Lab.pct(v[s]) + '</td><td class="bar"><i style="width:' + (100 * v[s] / max) + '%"></i></td></tr>';
+    }).join("");
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2 · Atlas, registre à index — Accès aux soins aux États-Unis</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="atlas.css?v=5">
+<style>
+  /* Variante 2 — registre : index latéral fixe qui suit le défilement (chapitre actif,
+     mini-carte, chiffre clé), sections réglées à droite, chacune avec sa ligne d'en-tête. */
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 3.5rem; }
+  .index { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding-block: 1.5rem; border-right: 2px solid var(--ink); padding-right: 1.75rem; }
+  .index .logo { font-size: 1.25rem; line-height: 1.05; }
+  .index-num { margin-top: 2rem; }
+  .index-num .num-xl { font-size: 4.2rem; }
+  .index-num p { margin: .25rem 0 0; font-size: .9rem; color: var(--ink-2); }
+  .toc { list-style: none; margin: 2rem 0 0; padding: 0; counter-reset: c; }
+  .toc a { display: grid; grid-template-columns: 2.2rem 1fr; align-items: baseline; padding: .55rem 0; border-top: 1px solid var(--grid); text-decoration: none; color: var(--ink-2); font-weight: 500; }
+  .toc a b { font-family: var(--display); font-weight: 900; font-size: 1.2rem; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--ink); }
+  .toc a[aria-current="true"] b { color: var(--accent); }
+  .mini { margin-top: auto; }
+  .mini p { font-size: .78rem; color: var(--ink-2); margin: .35rem 0 0; }
+
+  .main { padding-top: 1.25rem; min-width: 0; }
+  .topnav { display: flex; justify-content: flex-end; gap: 1.5rem; font-weight: 500; font-size: .92rem; }
+  .topnav a { text-decoration: none; }
+  .topnav a:hover, .topnav a[aria-current] { color: var(--accent); }
+  .hero { padding-block: 3rem 3.5rem; border-bottom: 2px solid var(--ink); }
+  .hero .giant { font-size: clamp(4rem, 1rem + 9vw, 10.5rem); }
+  .hero p { font-size: 1.3rem; line-height: 1.45; max-width: 40ch; margin: 1.75rem 0 0; }
+
+  .entry { padding-block: 0 4rem; scroll-margin-top: 1rem; }
+  .entry-line { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--ink); padding-block: .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2rem; }
+  .entry-line span:first-child { color: var(--accent); }
+  .entry-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 2.5rem; align-items: start; }
+  .entry h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.4rem, 1.6rem + 2vw, 3.6rem); line-height: .92; margin: 0 0 1rem; }
+  .entry p { margin: 0 0 1rem; }
+  .stat { display: flex; gap: 1.5rem; border-top: 1px solid var(--grid); padding-top: 1rem; margin-top: 1.5rem; }
+  .stat div { font-size: .85rem; color: var(--ink-2); }
+  .stat strong { display: block; font-family: var(--display); font-weight: 900; font-size: 2.2rem; line-height: 1; color: var(--ink); }
+  #state-out { min-height: 1.6em; font-weight: 500; margin-top: .5rem; }
+
+  .band-cta { border-radius: 6px; padding: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+  .band-cta h2 { font-size: clamp(2.2rem, 1.4rem + 2vw, 3.4rem); margin: 0; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .index { position: sticky; top: 0; height: auto; z-index: 5; background: var(--paper); border-right: 0; border-bottom: 2px solid var(--ink); padding: .75rem 0; flex-direction: row; align-items: center; gap: 1rem; overflow-x: auto; }
+    .index-num, .mini { display: none; }
+    .index .logo { white-space: nowrap; font-size: 1.05rem; flex: none; }
+    .index .logo br { display: none; }
+    .toc { display: flex; margin: 0; gap: 1rem; white-space: nowrap; }
+    .toc a { border: 0; padding: 0; display: inline-flex; gap: .35rem; }
+    .entry-grid, .band-cta { grid-template-columns: 1fr; }
+    .topnav { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="wrap layout">
+  <aside class="index" aria-label="Index">
+    <a class="logo" href="#">Accès aux soins <span>·</span><br>USA</a>
+    <div class="index-num">
+      <div class="num-xl">11,1 %</div>
+      <p>des 18-64 ans sans aucune couverture santé</p>
+    </div>
+    <nav aria-label="Chapitres">
+      <ol class="toc">
+        <li><a href="#ch1"><b>01</b>Une carte en patchwork</a></li>
+        <li><a href="#ch2"><b>02</b>Le revenu, première frontière</a></li>
+        <li><a href="#ch3"><b>03</b>L'origine compte aussi</a></li>
+        <li><a href="#ch4"><b>04</b>Au-delà de l'assurance</a></li>
+      </ol>
+    </nav>
+    <div class="mini" aria-hidden="true">
+      <div id="mini"></div>
+      <p>BRFSS 2024 · 457 670 adultes</p>
+    </div>
+  </aside>
+
+  <main class="main" id="contenu">
+    <nav class="topnav" aria-label="Navigation principale"><a href="#" aria-current="page">Récit</a><a href="#">Carte</a><a href="#">Inégalités</a><a href="#">Non-assurés</a><a href="#">Méthodologie</a></nav>
+    <section class="hero">
+      <h1 class="giant"><span>Sans</span><br><span class="outline">assurance</span></h1>
+      <p>Aux États-Unis, l'accès au médecin dépend de l'employeur, du revenu et de l'État de résidence. Quatre entrées pour comprendre qui reste à la porte.</p>
+    </section>
+
+    <section class="entry" id="ch1">
+      <div class="entry-line"><span>01 · Territoire</span><span>18-64 ans · 49 États + DC</span></div>
+      <div class="entry-grid">
+        <div>
+          <h2>Une carte en patchwork</h2>
+          <p>Au Texas, près d'un adulte sur cinq en âge de travailler n'est pas couvert. À Hawaï, un sur trente.</p>
+          <div class="stat"><div><strong>19,0 %</strong>Texas, le plus haut</div><div><strong>3,3 %</strong>Hawaï, le plus bas</div></div>
+        </div>
+        <figure class="map-card">
+          <div class="map-head"><strong>Choisissez un État</strong><span>en %</span></div>
+          <div id="map"></div>
+          <div class="legend" id="legend"></div>
+          <p id="state-out" aria-live="polite">Tennessee en pointillé : non enquêté en 2024.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="entry" id="ch2">
+      <div class="entry-line"><span>02 · Revenu</span><span>7 tranches de revenu du foyer</span></div>
+      <div class="entry-grid">
+        <div>
+          <h2>Le revenu, première frontière</h2>
+          <p>Sous 25 000 dollars, plus d'un adulte sur cinq est sans couverture. Au-delà de 200 000, moins de deux sur cent.</p>
+          <div class="stat"><div><strong>21,9 %</strong>moins de 15 000 $</div><div><strong>1,8 %</strong>200 000 $ et plus</div></div>
+        </div>
+        <figure>
+          <p class="fig-title">Sans aucune couverture, selon le revenu du foyer</p>
+          <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+          <div id="revenu"></div>
+          <div id="revenu-data"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="entry" id="ch3">
+      <div class="entry-line"><span>03 · Origine</span><span>5 groupes</span></div>
+      <div class="entry-grid">
+        <div>
+          <h2>L'origine compte aussi</h2>
+          <p>Plus d'un adulte hispanique sur quatre n'a aucune assurance : quatre fois plus que les adultes blancs non hispaniques.</p>
+        </div>
+        <figure>
+          <p class="fig-title">Sans aucune couverture, selon l'origine</p>
+          <p class="fig-sub">Adultes de 18 à 64 ans, en %</p>
+          <div id="origine"></div>
+          <div id="origine-data"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="entry" id="ch4">
+      <div class="entry-line"><span>04 · Renoncement</span><span>12 derniers mois</span></div>
+      <div class="entry-grid">
+        <div>
+          <h2>Au-delà de l'assurance</h2>
+          <p>Un adulte sur huit a renoncé à voir un médecin à cause du coût. Un sur quatre chez les plus modestes.</p>
+          <div class="stat"><div><strong>12,4 %</strong>ensemble des adultes</div><div><strong>25,5 %</strong>moins de 15 000 $</div></div>
+        </div>
+        <figure>
+          <p class="fig-title">A renoncé à voir un médecin à cause du coût, selon le revenu</p>
+          <p class="fig-sub">Adultes, en %</p>
+          <div id="renoncement"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band band-cta">
+      <h2 class="display">À vous d'explorer</h2>
+      <ul class="links">
+        <li><a href="#"><span>La carte complète, dix indicateurs</span><span aria-hidden="true">→</span></a></li>
+        <li><a href="#"><span>Revenu, diplôme, âge, origine</span><span aria-hidden="true">→</span></a></li>
+        <li><a href="#"><span>Le portrait des non-assurés</span><span aria-hidden="true">→</span></a></li>
+      </ul>
+    </section>
+    <footer class="site-footer">Source : CDC, BRFSS 2024. Estimations pondérées. Variante B2.</footer>
+  </main>
+</div>
+
+<script src="../data.js?v=5"></script>
+<script src="../lab.js?v=5"></script>
+<script src="atlas.js?v=5"></script>
+<script>
+  window.draw = function () {
+    var d = window.BRFSS, t = [6, 8, 10, 13], out = document.getElementById("state-out"), v = d.etats.sans_couverture_18_64;
+    Lab.tileMap(document.getElementById("mini"), { values: v, names: d.names, thresholds: t, gap: 3, radius: 3, labels: false, label: "Mini-carte" });
+    var svg = Lab.tileMap(document.getElementById("map"), { values: v, names: d.names, thresholds: t, gap: 4, radius: 6, font: "Instrument Sans",
+      href: function (a) { return "#etat-" + a; }, label: "Carte en tuiles : part des 18-64 ans sans couverture par État" });
+    svg.querySelectorAll("a").forEach(function (a) {
+      var show = function () { out.textContent = a.getAttribute("aria-label"); };
+      a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
+      a.addEventListener("click", function (e) { e.preventDefault(); show(); });
+    });
+    Lab.legend(document.getElementById("legend"), t);
+    Lab.gradient(document.getElementById("revenu"), d.revenu.sans_couverture_18_64, { kind: "bars", height: 290, font: "Instrument Sans" });
+    document.getElementById("revenu-data").innerHTML = Atlas.table(d.revenu.sans_couverture_18_64, ["Revenu du foyer", "%"]);
+    Lab.gradient(document.getElementById("origine"), d.origine, { kind: "bars", height: 220, font: "Instrument Sans" });
+    document.getElementById("origine-data").innerHTML = Atlas.table(d.origine, ["Origine", "%"]);
+    Lab.gradient(document.getElementById("renoncement"), d.revenu.renoncement_cout, { kind: "line", short: Lab.SHORT_INCOME, height: 290, font: "Instrument Sans" });
+  };
+  // L'index suit le défilement : le chapitre visible est marqué comme courant.
+  (function () {
+    var links = {};
+    document.querySelectorAll(".toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    document.querySelector(".toc a").setAttribute("aria-current", "true");
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.values(links).forEach(function (a) { a.removeAttribute("aria-current"); });
+        links[e.target.id].setAttribute("aria-current", "true");
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    document.querySelectorAll(".entry").forEach(function (s) { obs.observe(s); });
+  })();
+</script>
+</body>
+</html>
