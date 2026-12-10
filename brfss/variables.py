@@ -126,6 +126,9 @@ STATES: dict[int, tuple[str, str]] = {
     78: ("VI", "U.S. Virgin Islands"),
 }
 TERRITORIES = frozenset({66, 72, 78})
+# Périmètre « États-Unis » des estimations nationales :
+# 49 États (Tennessee absent en 2024) et DC.
+US_STATES: tuple[int, ...] = tuple(sorted(set(STATES) - TERRITORIES))
 
 DIMENSIONS: tuple[Dimension, ...] = (
     Dimension("etat", "_STATE", "État", {k: v[1] for k, v in STATES.items()}),

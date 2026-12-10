@@ -4,6 +4,7 @@ from django.urls import URLPattern, URLResolver, include, path
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("", include("core.urls")),
+    path("", include("soins.urls")),
 ]
 
 # L'admin écrit en base : il n'est exposé qu'en développement, la base de

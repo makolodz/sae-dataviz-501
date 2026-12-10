@@ -1,0 +1,40 @@
+{% extends "soins/base.html" %}
+{% block title %}Méthodologie{% endblock %}
+{% block content %}
+<article class="prose">
+  <h1>Méthodologie et limites</h1>
+
+  <h2>Source</h2>
+  <p>
+    <a href="{{ source.url }}">{{ source.name }}</a>, {{ source.producer }}. {{ source.license }}.
+    Enquête téléphonique annuelle (fixe et mobile) menée par les États auprès d'adultes résidant en logement ordinaire.
+    Le fichier 2024 compte 457 670 répondants dans 49 États, le District de Columbia, Guam, Porto Rico et les îles Vierges ;
+    le Tennessee n'a pas recueilli assez de réponses pour figurer dans le fichier public.
+  </p>
+
+  <h2>Calcul des estimations</h2>
+  <ul>
+    <li><strong>Pondération.</strong> Chaque répondant compte selon son poids final (<code>_LLCPWT</code>), calculé par le CDC pour que l'échantillon représente la population adulte de chaque État. Sans pondération, les résultats seraient faux.</li>
+    <li><strong>Non-réponses.</strong> Les refus, « ne sait pas » et questions non posées sont exclus du dénominateur. Chaque variable déclare la liste de ses codes valides (<a href="https://github.com/makolodz/sae-dataviz-501/blob/main/brfss/variables.py">référentiel</a>).</li>
+    <li><strong>Périmètre « États-Unis ».</strong> Les valeurs nationales portent sur les 49 États et le District de Columbia, sans les territoires.</li>
+    <li><strong>Vérification.</strong> Les estimations reproduisent au centième de point des valeurs publiées par le CDC (tests automatisés).</li>
+  </ul>
+
+  <h2>Indicateurs</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">Indicateur</th><th scope="col">Population</th><th scope="col">Variable</th><th scope="col">Remarque</th></tr></thead>
+    <tbody>
+      {% for i in indicators %}<tr><th scope="row">{{ i.label }}</th><td>{{ i.population }}</td><td><code>{{ i.source }}</code></td><td>{{ i.note }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Limites</h2>
+  <ul>
+    <li><strong>Déclaratif.</strong> Toutes les réponses sont déclarées par les personnes interrogées, par téléphone.</li>
+    <li><strong>Corrélation n'est pas causalité.</strong> Un écart entre groupes ne dit pas à lui seul pourquoi il existe : revenu, âge, emploi et État de résidence sont liés entre eux.</li>
+    <li><strong>Incertitude.</strong> Ces valeurs sont des estimations issues d'un échantillon. Les intervalles de confiance, calculés selon le plan de sondage, seront ajoutés dans une prochaine version ; d'ici là, les petits effectifs (indiqués au survol et dans les tableaux) appellent à la prudence.</li>
+  </ul>
+</article>
+{% endblock %}

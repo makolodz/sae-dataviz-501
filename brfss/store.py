@@ -93,6 +93,29 @@ class BrfssStore:
         (count,) = self._query(f"SELECT count(*) FROM {TABLE}", [])[0]  # noqa: S608
         return int(count)
 
+    @staticmethod
+    def _filters(filters: Mapping[str, Sequence[int]] | None) -> tuple[list[str], list[object]]:
+        where: list[str] = []
+        params: list[object] = []
+        for dim_name, codes in (filters or {}).items():
+            dim = _dimension(dim_name)
+            values = _codes(dim, codes)
+            where.append(f"{dim} IN ({', '.join('?' for _ in values)})")
+            params.extend(values)
+        return where, params
+
+    def _estimates(self, sql: str, params: Sequence[object], by: str | None) -> list[Estimate]:
+        labels = DIMENSIONS_BY_NAME[by].categories if by else {}
+        return [
+            Estimate(
+                code=None if code is None else int(code),
+                label=labels.get(int(code), str(code)) if code is not None else "Ensemble",
+                n=int(n),
+                pct=float(pct),
+            )
+            for code, n, pct in self._query(sql, params)
+        ]
+
     def prevalence(
         self,
         indicator: str,
@@ -105,14 +128,8 @@ class BrfssStore:
         découpage) sont exclus du dénominateur.
         """
         ind = _indicator(indicator)
-        where = [f"{ind} IS NOT NULL"]
-        params: list[object] = []
-        for dim_name, codes in (filters or {}).items():
-            dim = _dimension(dim_name)
-            values = _codes(dim, codes)
-            where.append(f"{dim} IN ({', '.join('?' for _ in values)})")
-            params.extend(values)
-
+        where, params = self._filters(filters)
+        where.insert(0, f"{ind} IS NOT NULL")
         group = "NULL"
         if by is not None:
             group = _dimension(by)
@@ -125,16 +142,34 @@ class BrfssStore:
             f"FROM {TABLE} WHERE {' AND '.join(where)} "
             f"GROUP BY ALL ORDER BY code"
         )
-        labels = DIMENSIONS_BY_NAME[by].categories if by else {}
-        return [
-            Estimate(
-                code=None if code is None else int(code),
-                label=labels.get(int(code), str(code)) if code is not None else "Ensemble",
-                n=int(n),
-                pct=float(pct),
-            )
-            for code, n, pct in self._query(sql, params)
-        ]
+        return self._estimates(sql, params, by)
+
+    def composition(
+        self,
+        by: str,
+        indicator: str,
+        value: int,
+        filters: Mapping[str, Sequence[int]] | None = None,
+    ) -> list[Estimate]:
+        """Répartition pondérée (en %) des catégories de `by` parmi les répondants
+        dont l'indicateur vaut `value` (1 : concernés, 0 : non concernés).
+
+        Exemple : la répartition par âge des adultes sans couverture santé.
+        """
+        if value not in (0, 1):
+            raise UnknownVariableError(f"Valeur d'indicateur invalide : {value!r}")
+        ind = _indicator(indicator)
+        group = _dimension(by)
+        where, params = self._filters(filters)
+        where = [f"{ind} = ?", f"{group} IS NOT NULL", *where]
+        params = [value, *params]
+        sql = (
+            f"SELECT {group} AS code, count(*) AS n, "  # noqa: S608
+            f"100.0 * sum({WEIGHT}) / sum(sum({WEIGHT})) OVER () AS pct "
+            f"FROM {TABLE} WHERE {' AND '.join(where)} "
+            f"GROUP BY {group} ORDER BY code"
+        )
+        return self._estimates(sql, params, by)
 
 
 @lru_cache(maxsize=1)

@@ -8,16 +8,6 @@ from django.urls import reverse
 pytestmark = pytest.mark.django_db
 
 
-def test_index_renders(client: Client) -> None:
-    response = client.get(reverse("core:index"))
-    assert response.status_code == 200
-    assert b"SAE Dataviz 501" in response.content
-
-
-def test_index_rejects_post(client: Client) -> None:
-    assert client.post(reverse("core:index")).status_code == 405
-
-
 def test_healthz_ok(client: Client) -> None:
     response = client.get(reverse("core:healthz"))
     assert response.status_code == 200

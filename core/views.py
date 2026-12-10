@@ -1,14 +1,8 @@
 from django.db import connection
-from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET
 
 from brfss.store import get_store
-
-
-@require_GET
-def index(request: HttpRequest) -> HttpResponse:
-    return render(request, "core/index.html")
 
 
 @require_GET
