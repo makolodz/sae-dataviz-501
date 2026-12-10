@@ -20,16 +20,16 @@ from plotly.subplots import make_subplots
 from brfss.store import Estimate
 from brfss.variables import STATES, TERRITORIES, Dimension, Indicator
 
-FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-INK = "#191919"
-INK_2 = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
-SURFACE = "#ffffff"
-SERIES_1 = "#257de0"  # bleu : série principale
-SERIES_2 = "#f47230"  # orange : série de comparaison
+FONT = '"Instrument Sans", system-ui, sans-serif'
+INK = "#10213f"  # encre marine
+INK_2 = "#4f5b70"
+GRID = "#e4dccd"
+AXIS = "#b3a993"
+SURFACE = "#fbf8f1"  # fond des cartes de graphique
+SERIES_1 = "#1f4f94"  # bleu : série principale
+SERIES_2 = "#b8860b"  # ocre : série de comparaison (jamais le corail de l'interface)
 # Dégradé séquentiel à une teinte (bleu, du clair au foncé)
-SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+SEQUENTIAL = ["#dde7f3", "#a8c2e4", "#6b95cd", "#3866ab", "#163d78"]
 
 BAR_ROW_PX = 22  # hauteur d'une ligne de barre horizontale (barre <= 24 px)
 

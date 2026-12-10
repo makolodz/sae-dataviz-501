@@ -1,13 +1,16 @@
 {% extends "soins/base.html" %}
 {% block title %}Carte des États{% endblock %}
 {% block content %}
-<h1>Carte des États</h1>
-{% include "soins/_filters.html" %}
-<p class="lead">
+<div class="page wrap">
+<header class="page-head">
+  <h1 class="giant">Carte des États</h1>
+  {% include "soins/_filters.html" %}
+  <p class="lead">
   {{ indicator.label }} : <strong>{{ national.pct|floatformat:1 }}&#8239;%</strong>
   des {{ indicator.population|lower }} sur l'ensemble des 49 États et du District de Columbia.
   {% if indicator.note %}<span class="note">{{ indicator.note }}</span>{% endif %}
-</p>
+  </p>
+</header>
 
 {% include "soins/_chart.html" with chart_id="carte" figure=map title=indicator.label|add:", par État (%)" subtitle="49 États et District de Columbia. En gris : le Tennessee, absent de l'enquête 2024." alt="Carte des États-Unis colorée selon la valeur de l'indicateur ; les valeurs détaillées sont dans le tableau ci-dessous." %}
 
@@ -15,13 +18,14 @@
 
 <details class="data-table">
   <summary>Voir les données ({{ rows|length }} États et territoires)</summary>
-  <table>
+  <div class="table-scroll"><table>
     <caption>{{ indicator.label }} — {{ indicator.population }}</caption>
     <thead><tr><th scope="col">État ou territoire</th><th scope="col" class="num">%</th><th scope="col" class="num">Répondants</th></tr></thead>
     <tbody>
       {% for e in rows %}<tr><th scope="row">{{ e.label }}</th><td class="num">{{ e.pct|floatformat:1 }}</td><td class="num">{{ e.n|floatformat:"0g" }}</td></tr>{% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </details>
+</div>
 {% endblock %}
 {% block scripts %}{% include "soins/_scripts.html" %}{% endblock %}

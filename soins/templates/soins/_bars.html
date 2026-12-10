@@ -1,0 +1,19 @@
+{% comment %}
+Barres horizontales en HTML (pas de JavaScript requis). Chaque ligne porte son
+libellé et sa valeur en texte : la liste est aussi sa propre vue tableau.
+Paramètres : rows (label, text, width), title, subtitle.
+{% endcomment %}
+<figure class="bars">
+  <figcaption>
+    <span class="fig-title">{{ title }}</span>
+    <span class="fig-sub">{{ subtitle }}</span>
+  </figcaption>
+  <ul>
+    {% for r in rows %}
+    <li style="--i: {{ forloop.counter0 }}">
+      <span class="bar-label">{{ r.label }}</span>
+      <span class="bar-track" style="--w: {{ r.width|floatformat:"2u" }}"><span class="bar"></span><span class="bar-value">{{ r.text }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+</figure>

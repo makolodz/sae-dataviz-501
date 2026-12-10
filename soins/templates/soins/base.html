@@ -6,26 +6,27 @@
   <title>{% block title %}{% endblock %} · Accès aux soins aux États-Unis</title>
   <meta name="description" content="Accès aux soins aux États-Unis : couverture santé, renoncement aux soins et suivi médical, d'après l'enquête BRFSS 2024 du CDC.">
   <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="{% static 'soins/fonts/big-shoulders-display.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'soins/fonts/instrument-sans.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'soins/style.css' %}">
+  {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="{% url 'soins:accueil' %}">Accès aux soins <span>aux États-Unis</span></a>
-      <nav aria-label="Navigation principale">
-        <ul>
-          {% url 'soins:carte' as u_carte %}{% url 'soins:gradient' as u_grad %}{% url 'soins:profil' as u_prof %}{% url 'soins:methodologie' as u_meth %}
-          <li><a href="{{ u_carte }}"{% if request.path == u_carte %} aria-current="page"{% endif %}>Carte des États</a></li>
-          <li><a href="{{ u_grad }}"{% if request.path == u_grad %} aria-current="page"{% endif %}>Inégalités sociales</a></li>
-          <li><a href="{{ u_prof }}"{% if request.path == u_prof %} aria-current="page"{% endif %}>Qui sont les non-assurés ?</a></li>
-          <li><a href="{{ u_meth }}"{% if request.path == u_meth %} aria-current="page"{% endif %}>Méthodologie</a></li>
-        </ul>
-      </nav>
-    </div>
+  <header class="site-header wrap">
+    {% url 'soins:accueil' as u_home %}{% url 'soins:carte' as u_carte %}{% url 'soins:gradient' as u_grad %}{% url 'soins:profil' as u_prof %}{% url 'soins:methodologie' as u_meth %}
+    <a class="logo" href="{{ u_home }}"{% if request.path == u_home %} aria-current="page"{% endif %}>Accès aux soins <span aria-hidden="true">·</span> USA</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="{{ u_carte }}"{% if request.path == u_carte %} aria-current="page"{% endif %}>Carte des États</a></li>
+        <li><a href="{{ u_grad }}"{% if request.path == u_grad %} aria-current="page"{% endif %}>Inégalités</a></li>
+        <li><a href="{{ u_prof }}"{% if request.path == u_prof %} aria-current="page"{% endif %}>Non-assurés</a></li>
+        <li><a href="{{ u_meth }}"{% if request.path == u_meth %} aria-current="page"{% endif %}>Méthodologie</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main id="contenu" class="wrap">
+  <main id="contenu">
     {% block content %}{% endblock %}
   </main>
 
@@ -35,7 +36,8 @@
         Source : <a href="https://www.cdc.gov/brfss/annual_data/annual_2024.html">Behavioral Risk Factor Surveillance System 2024</a>,
         Centers for Disease Control and Prevention (CDC). Données du domaine public.
         Estimations pondérées, calculées par ce site ; elles ne sont pas des statistiques officielles du CDC.
-        <a href="{% url 'soins:methodologie' %}">Méthodologie et limites</a>.
+        Le Tennessee n'a pas participé à l'enquête 2024.
+        <a href="{{ u_meth }}">Méthodologie et limites</a>.
       </p>
     </div>
   </footer>

@@ -65,6 +65,21 @@ uv run --env-file .env python manage.py makemigrations --check --dry-run
 `ruff format .` et `ruff check --fix .` corrigent automatiquement la plupart
 des problèmes.
 
+## Design
+
+Direction « Atlas » : papier crème, encre marine, titres en Big Shoulders Display,
+texte en Instrument Sans (polices hébergées par le site, licence SIL OFL 1.1).
+Le corail est réservé à l'interface ; les données sont en bleu, sur un dégradé à
+une seule teinte validé pour le contraste et le daltonisme, en mode clair et sombre.
+
+- `brief.md` : le brief (esthétique, références, intention, garde-fous).
+- `design-lab/` : les prototypes HTML de la démarche (5 directions, 3 variantes,
+  visuels, mouvements, panneau de réglages). Exclus de l'image Docker.
+  Pour les ouvrir : `python -m http.server 8090 --directory design-lab`.
+- La page d'accueil (carte en tuiles et fiche d'un État) est rendue côté serveur
+  et reste utilisable sans JavaScript ; `soins/static/soins/accueil.js` l'enrichit.
+  Les animations sont coupées si le système demande moins d'animations.
+
 ## Workflow Git
 
 Développement trunk-based : branches courtes, pull request vers `main`. `main`

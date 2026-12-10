@@ -5,23 +5,24 @@
   "use strict";
   document.documentElement.classList.add("js");
 
-  // Couleurs du mode clair -> équivalents choisis pour le mode sombre.
+  // Couleurs du mode clair -> équivalents choisis pour le mode sombre
+  // (palette validée : contraste et daltonisme, sur chaque fond).
   var DARK = {
-    "#ffffff": "#191919", // surface
-    "#191919": "#efefef", // encre principale
-    "#666666": "#9c9c9c", // encre secondaire
-    "#e7e7e7": "#303030", // grille
-    "#c2c2c2": "#474747", // axes
-    "#257de0": "#338ced", // série 1 (bleu)
-    "#f47230": "#e76624", // série 2 (orange)
+    "#fbf8f1": "#111e35", // surface
+    "#10213f": "#ece6d8", // encre principale
+    "#4f5b70": "#9aa5b8", // encre secondaire
+    "#e4dccd": "#24324b", // grille
+    "#b3a993": "#3a4a66", // axes
+    "#1f4f94": "#6699e0", // série 1 (bleu)
+    "#b8860b": "#c48a22", // série 2 (ocre)
   };
-  // Dégradé séquentiel inversé en mode sombre : les faibles valeurs se fondent
-  // dans le fond sombre, les fortes ressortent en clair.
-  var SEQUENTIAL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
-  SEQUENTIAL.forEach(function (hex, i) {
-    if (i !== 3) DARK[hex] = SEQUENTIAL[SEQUENTIAL.length - 1 - i];
-  });
+  // Dégradé séquentiel sombre : les faibles valeurs se fondent dans le fond,
+  // les fortes ressortent en clair.
+  var LIGHT_RAMP = ["#dde7f3", "#a8c2e4", "#6b95cd", "#3866ab", "#163d78"];
+  var DARK_RAMP = ["#18305a", "#24498a", "#3d6fba", "#78a3e0", "#bcd3f4"];
+  LIGHT_RAMP.forEach(function (hex, i) { DARK[hex] = DARK_RAMP[i]; });
   var media = window.matchMedia("(prefers-color-scheme: dark)");
+  var narrow = window.matchMedia("(max-width: 600px)");
 
   function figureFor(el) {
     var source = document.getElementById(el.dataset.plotly);
@@ -42,6 +43,8 @@
       window.Plotly.react(el, fig.data, fig.layout, {
         responsive: true,
         displaylogo: false,
+        // Sur petit écran, la barre d'outils masquerait titres et légendes.
+        displayModeBar: narrow.matches ? false : "hover",
         // Aucun envoi de graphique vers un service externe.
         showSendToCloud: false,
         plotlyServerURL: "",
@@ -55,6 +58,8 @@
     select.addEventListener("change", function () { select.form.submit(); });
   });
 
-  render();
+  // Plotly mesure le texte pour placer ses marges : on attend les polices du site.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render); else render();
   media.addEventListener("change", render);
+  narrow.addEventListener("change", render);
 })();
