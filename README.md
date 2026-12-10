@@ -1,0 +1,100 @@
+# SAE Dataviz 501
+
+Application Django de visualisation de données, distribuée sous forme d'image
+Docker publique.
+
+## Lancer l'image
+
+```sh
+docker run --rm -p 8000:8000 <namespace>/sae-dataviz-501:latest
+```
+
+Puis ouvrir <http://localhost:8000>. L'image est disponible pour `linux/amd64`
+et `linux/arm64` (Mac Apple Silicon).
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | clé éphémère générée au démarrage | Clé de signature (sessions, CSRF). À fixer pour conserver les sessions entre redémarrages. |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Noms d'hôte acceptés. Garder `localhost` : le `HEALTHCHECK` l'utilise. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | _(vide)_ | Origines de confiance pour les formulaires (ex. `https://exemple.fr`). |
+| `DJANGO_HTTPS` | `false` | `true` derrière un reverse proxy TLS (cookies sécurisés, HSTS, redirection). |
+| `DJANGO_LOG_LEVEL` | `INFO` | Niveau de log (sortie standard). |
+
+L'image fonctionne avec un système de fichiers en lecture seule
+(`docker run --read-only --tmpfs /tmp …`) : la base SQLite est construite au
+build et l'application n'y écrit jamais (sessions en cookies signés, admin
+désactivé hors développement).
+
+## Développement local
+
+Prérequis : [uv](https://docs.astral.sh/uv/). uv installe lui-même Python 3.14.
+
+```sh
+uv sync                          # crée .venv avec les dépendances
+cp .env.example .env             # configuration locale (DEBUG activé)
+uv run --env-file .env python manage.py migrate
+uv run --env-file .env python manage.py runserver
+```
+
+Vérifications identiques à la CI :
+
+```sh
+uv run --env-file .env ruff format --check .
+uv run --env-file .env ruff check .
+uv run --env-file .env mypy .
+uv run --env-file .env pytest --cov
+uv run --env-file .env python manage.py makemigrations --check --dry-run
+```
+
+`ruff format .` et `ruff check --fix .` corrigent automatiquement la plupart
+des problèmes.
+
+## Workflow Git
+
+Développement trunk-based : branches courtes, pull request vers `main`. `main`
+est protégée, et une PR ne peut être fusionnée que si la CI est verte.
+
+## CI/CD
+
+| Workflow | Déclencheur | Rôle |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | pull request (et appelé par `publish.yml`) | ruff, mypy, pytest (couverture ≥ 70 %), `check --deploy`, migrations, pip-audit, build Docker, scan Trivy (CVE critiques), smoke test |
+| [`publish.yml`](.github/workflows/publish.yml) | push sur `main`, tag `vX.Y.Z` | relance la CI puis publie l'image multi-arch sur Docker Hub |
+
+Tags publiés :
+
+| Événement | Tags |
+|---|---|
+| push sur `main` | `main`, `sha-<commit>` |
+| tag `v1.2.0` | `1.2.0`, `1.2`, `latest`, `sha-<commit>` |
+| tag `v1.3.0-rc.1` | `1.3.0-rc.1`, `sha-<commit>` |
+
+Publier une version :
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Dependabot propose chaque semaine les mises à jour des dépendances Python, des
+images de base (épinglées par digest) et des actions GitHub (épinglées par SHA
+de commit). Python reste volontairement figé en 3.14.
+
+### Configuration du dépôt GitHub
+
+1. Docker Hub → *Account settings* → *Personal access tokens* : créer un token
+   **Read & Write**.
+2. GitHub → *Settings* → *Secrets and variables* → *Actions* :
+   - variable `DOCKERHUB_USERNAME` : namespace Docker Hub ;
+   - secret `DOCKERHUB_TOKEN` : le token créé à l'étape 1.
+3. GitHub → *Settings* → *Rules* : protéger `main` (PR obligatoire, checks
+   `CI` requis, pas de force-push).
+
+Les runners `ubuntu-24.04-arm` utilisés pour l'image arm64 sont gratuits pour
+les dépôts **publics**. Si le dépôt devient privé, il faut repasser par
+l'émulation QEMU.
+
+## Données
+
+Les jeux de données open data sont dans [`data/`](data/) et sont embarqués
+dans l'image publique. Voir [`data/README.md`](data/README.md) pour les
+sources et les licences.

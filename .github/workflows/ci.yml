@@ -1,0 +1,124 @@
+# Intégration continue : exécutée sur chaque pull request, et appelée par
+# publish.yml avant toute publication d'image.
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Clé factice, propre à la CI (aucune valeur sensible).
+  DJANGO_SECRET_KEY: ci-only-not-a-secret-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+  UV_LOCKED: "1"
+
+jobs:
+  quality:
+    name: Lint, format et typage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync
+      - name: Ruff (format)
+        run: uv run ruff format --check .
+      - name: Ruff (lint)
+        run: uv run ruff check --output-format=github .
+      - name: Mypy
+        run: uv run mypy .
+
+  tests:
+    name: Tests et checks Django
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync
+      - name: Pytest (seuil de couverture dans pyproject.toml)
+        run: uv run pytest --cov --cov-report=term
+      - name: Rapport de couverture
+        if: always()
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Migrations à jour
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Checklist de déploiement Django
+        run: uv run python manage.py check --deploy --fail-level WARNING
+
+  audit:
+    name: Audit des dépendances
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync
+      # Seules les dépendances embarquées dans l'image sont auditées.
+      - name: pip-audit (dépendances de production)
+        run: |
+          uv export --no-dev --no-emit-project --format requirements.txt -o "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+
+  docker:
+    name: Image Docker (build, scan, smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE: sae-dataviz-501:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (linux/amd64)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}
+          load: true
+          cache-from: type=gha,scope=linux-amd64
+      - name: Scan de vulnérabilités (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+      - name: Smoke test (conteneur en lecture seule)
+        run: |
+          docker run -d --name smoke --read-only --tmpfs /tmp -p 8000:8000 "$IMAGE"
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/healthz; then
+              echo
+              curl -fsS -o /dev/null http://localhost:8000/
+              docker exec smoke sh -c '[ "$(id -u)" != "0" ]' || { echo "Le conteneur tourne en root"; exit 1; }
+              echo "Smoke test OK"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Le conteneur ne répond pas"; docker logs smoke; exit 1
+      - name: Nettoyage
+        if: always()
+        run: docker rm -f smoke || true

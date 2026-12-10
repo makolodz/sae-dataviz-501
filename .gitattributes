@@ -1,0 +1,6 @@
+# Fins de ligne LF dans le dépôt (scripts shell exécutés dans le conteneur).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.sqlite3 binary
+*.parquet binary
