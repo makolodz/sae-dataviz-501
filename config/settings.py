@@ -1,5 +1,5 @@
 """
-Réglages Django du projet SAE Dataviz 501.
+Réglages Django du projet « Sans assurance » (SAÉ Dataviz 501).
 
 Toute la configuration variable passe par des variables d'environnement
 (préfixe DJANGO_). Voir .env.example pour la liste.

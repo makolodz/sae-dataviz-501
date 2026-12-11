@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} · Accès aux soins aux États-Unis</title>
-  <meta name="description" content="Accès aux soins aux États-Unis : couverture santé, renoncement aux soins et suivi médical, d'après l'enquête BRFSS 2024 du CDC.">
+  <title>{% block title_full %}{% block title %}{% endblock %} · Sans assurance{% endblock %}</title>
+  <meta name="description" content="Sans assurance, l'atlas de l'accès aux soins aux États-Unis : couverture santé, renoncement aux soins et suivi médical, d'après l'enquête BRFSS 2024 du CDC.">
   <meta name="color-scheme" content="light dark">
   <link rel="preload" href="{% static 'soins/fonts/big-shoulders-display.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'soins/fonts/instrument-sans.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -15,7 +15,7 @@
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="site-header wrap">
     {% url 'soins:accueil' as u_home %}{% url 'soins:carte' as u_carte %}{% url 'soins:gradient' as u_grad %}{% url 'soins:profil' as u_prof %}{% url 'soins:methodologie' as u_meth %}
-    <a class="logo" href="{{ u_home }}"{% if request.path == u_home %} aria-current="page"{% endif %}>Accès aux soins <span aria-hidden="true">·</span> USA</a>
+    <a class="logo" href="{{ u_home }}"{% if request.path == u_home %} aria-current="page"{% endif %}>Sans assurance <span aria-hidden="true">·</span> USA</a>
     <nav aria-label="Navigation principale">
       <ul>
         <li><a href="{{ u_carte }}"{% if request.path == u_carte %} aria-current="page"{% endif %}>Carte des États</a></li>

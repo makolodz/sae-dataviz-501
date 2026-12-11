@@ -1,7 +1,7 @@
 [project]
 name = "sae-dataviz-501"
 version = "0.1.0"
-description = "SAE Dataviz 501 — application Django"
+description = "Sans assurance : l'atlas de l'accès aux soins aux États-Unis (SAÉ Dataviz 501)"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
