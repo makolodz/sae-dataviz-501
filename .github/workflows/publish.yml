@@ -57,7 +57,9 @@ jobs:
   ci:
     name: CI
     needs: config
-    uses: ./.github/workflows/ci.yml
+    # zizmor préfère la syntaxe « $/ » (GitHub, juillet 2026), mais actionlint
+    # (1.7.12, dernière version) la rejette encore : on garde « ./ ».
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 
   build:
     name: Build ${{ matrix.platform }}
