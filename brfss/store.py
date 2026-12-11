@@ -140,7 +140,8 @@ class BrfssStore:
             f"SELECT {group} AS code, count(*) AS n, "  # noqa: S608
             f"100.0 * sum({WEIGHT} * {ind}) / sum({WEIGHT}) AS pct "
             f"FROM {TABLE} WHERE {' AND '.join(where)} "
-            f"GROUP BY ALL ORDER BY code"
+            # Sans découpage, l'agrégat renverrait une ligne vide (n = 0) : on l'écarte.
+            f"GROUP BY ALL HAVING count(*) > 0 ORDER BY code"
         )
         return self._estimates(sql, params, by)
 

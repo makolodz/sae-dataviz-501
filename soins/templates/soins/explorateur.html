@@ -1,0 +1,86 @@
+{% extends "soins/base.html" %}
+{% load static %}
+{% block title %}Explorateur{% endblock %}
+{% block content %}
+<div class="page wrap">
+<header class="page-head">
+  <h1 class="giant">Explorateur</h1>
+  <p class="lead">
+  Composez votre propre analyse : un indicateur, un découpage et autant de filtres que vous voulez.
+  Les prévalences pondérées sont calculées à la demande sur les 457&#8239;670 réponses individuelles de l'enquête.
+  </p>
+</header>
+
+<div class="explorer">
+  <form class="explorer-form" method="get" action="#resultat" aria-label="Paramètres de l'analyse">
+    <div class="field">
+      <label for="{{ form.indicateur.id_for_label }}">{{ form.indicateur.label }}</label>
+      {{ form.indicateur }}
+    </div>
+    <div class="field">
+      <label for="{{ form.par.id_for_label }}">{{ form.par.label }}</label>
+      {{ form.par }}
+    </div>
+    <fieldset class="field">
+      <legend>Filtres</legend>
+      {% for field in form.filter_fields %}
+      <details class="filter"{% if field.value %} open{% endif %}>
+        <summary>{{ field.label }}{% if field.value %} <span class="count">{{ field.value|length }}</span>{% endif %}</summary>
+        <div class="checks{% if field.name == 'etat' %} checks-long{% endif %}">{{ field }}</div>
+      </details>
+      {% endfor %}
+    </fieldset>
+    <div class="form-actions">
+      <button type="submit">Appliquer</button>
+      <a href="{% url 'soins:explorateur' %}">Réinitialiser</a>
+    </div>
+  </form>
+
+  <section class="results" id="resultat" aria-labelledby="resultat-titre">
+    <div class="result-head">
+      <h2 id="resultat-titre" class="result-title">{{ indicator.label }}</h2>
+      <p class="note">{{ indicator.population }}. <a href="{% url 'soins:methodologie' %}">Définition</a></p>
+      {% if result.overall %}
+      <p class="result-value"><span class="value">{{ result.overall.pct|floatformat:1 }}&#8239;%</span>
+        <span class="note">sur {{ result.overall.n|floatformat:"0g" }} répondants{% if result.overall.n < low_n %}, effectif faible{% endif %}</span></p>
+      {% endif %}
+      <ul class="filters-summary" aria-label="Filtres appliqués">
+        {% for line in filters_text %}<li>{{ line }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    {% if not result.overall %}
+      <p class="empty">Aucun répondant ne correspond à ces filtres. Retirez-en un, ou choisissez un indicateur dont la population les inclut.</p>
+    {% else %}
+      {% if figure %}
+        {% include "soins/_chart.html" with chart_id="explorateur" figure=figure title=chart_title alt="Graphique des prévalences par groupe ; les valeurs détaillées sont dans le tableau ci-dessous." %}
+      {% endif %}
+
+      <div class="table-scroll">
+        <table>
+          <caption>Prévalences pondérées (%){% if dimension %} selon {{ dimension.label|lower }}{% endif %}</caption>
+          <thead>
+            <tr><th scope="col">{% if dimension %}{{ dimension.label }}{% else %}Groupe{% endif %}</th><th scope="col" class="num">%</th><th scope="col" class="num">Répondants</th><th scope="col">Fiabilité</th></tr>
+          </thead>
+          <tbody>
+            {% for e in result.groups %}
+            <tr><th scope="row">{{ e.label }}</th><td class="num">{{ e.pct|floatformat:1 }}</td><td class="num">{{ e.n|floatformat:"0g" }}</td><td>{% if e.n < low_n %}<span class="fragile">effectif faible</span>{% endif %}</td></tr>
+            {% endfor %}
+            <tr class="total"><th scope="row">Ensemble</th><td class="num">{{ result.overall.pct|floatformat:1 }}</td><td class="num">{{ result.overall.n|floatformat:"0g" }}</td><td>{% if result.overall.n < low_n %}<span class="fragile">effectif faible</span>{% endif %}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% if has_low_n %}<p class="note">Effectif faible : moins de {{ low_n }} répondants, l'estimation est fragile et ne doit pas être interprétée seule.</p>{% endif %}
+    {% endif %}
+
+    <div class="result-actions">
+      <a class="button" href="{% url 'soins:explorateur_csv' %}?{{ querystring }}">Télécharger en CSV</a>
+      <a href="?{{ querystring }}" data-share>Lien vers cette analyse</a>
+      <span class="copy-status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="note timing">Calculé en {{ elapsed|floatformat:1 }}&#8239;ms{% if from_cache %} (déjà en cache){% endif %}.</p>
+  </section>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}{% include "soins/_scripts.html" %}<script src="{% static 'soins/explorateur.js' %}" defer></script>{% endblock %}

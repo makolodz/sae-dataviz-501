@@ -117,10 +117,18 @@ def state_map(estimates: Sequence[Estimate], indicator: Indicator) -> go.Figure:
     )
 
 
-def state_ranking(estimates: Sequence[Estimate], national: Estimate) -> go.Figure:
-    """Classement des États et territoires, avec la valeur nationale en repère."""
+def state_ranking(
+    estimates: Sequence[Estimate],
+    national: Estimate,
+    reference_label: str = "États-Unis",
+) -> go.Figure:
+    """Classement des groupes (États, catégories), avec la valeur d'ensemble en repère.
+
+    Au-delà de 8 barres, seules les deux extrêmes sont étiquetées.
+    """
     rows = sorted(estimates, key=lambda e: e.pct)
     top, bottom = rows[-1], rows[0]
+    label_all = len(rows) <= 8
     fig = go.Figure(
         go.Bar(
             x=[e.pct for e in rows],
@@ -129,7 +137,7 @@ def state_ranking(estimates: Sequence[Estimate], national: Estimate) -> go.Figur
             marker={"color": SERIES_1, "cornerradius": 4},
             width=0.62,
             # Étiquettes sélectives : seulement les deux extrêmes.
-            text=[fmt_pct(e.pct) if e in (top, bottom) else "" for e in rows],
+            text=[fmt_pct(e.pct) if label_all or e in (top, bottom) else "" for e in rows],
             textposition="outside",
             textfont={"color": INK},
             cliponaxis=False,
@@ -137,7 +145,7 @@ def state_ranking(estimates: Sequence[Estimate], national: Estimate) -> go.Figur
             hovertemplate=HOVER_TEMPLATE,
         ),
         layout=_layout(
-            height=BAR_ROW_PX * len(rows) + 80,
+            height=max(200, BAR_ROW_PX * len(rows) + 80),
             margin={"l": 8, "r": 24, "t": 16, "b": 32},
             bargap=0.3,
             xaxis=_axis(ticksuffix=" %", rangemode="tozero", side="top"),
@@ -151,7 +159,7 @@ def state_ranking(estimates: Sequence[Estimate], national: Estimate) -> go.Figur
         yref="paper",
         yanchor="top",
         yshift=-6,
-        text=f"États-Unis : {fmt_pct(national.pct)}",
+        text=f"{reference_label} : {fmt_pct(national.pct)}",
         showarrow=False,
         font={"color": INK_2, "size": 12},
         xanchor="left",
@@ -206,6 +214,45 @@ def gradient(
     fig.update_yaxes(_axis(ticksuffix=" %", rangemode="tozero"))
     fig.update_annotations(font={"color": INK, "size": 14})
     fig.update_layout(_layout(height=360 * rows_count, margin={"l": 8, "r": 24, "t": 40, "b": 8}))
+    return fig
+
+
+def ordered_line(estimates: Sequence[Estimate], overall: Estimate) -> go.Figure:
+    """Une série le long d'une dimension ordonnée (âge, revenu, diplôme),
+    avec la valeur d'ensemble en repère ; extrêmes étiquetés."""
+    last = len(estimates) - 1
+    fig = go.Figure(
+        go.Scatter(
+            x=[e.label for e in estimates],
+            y=[e.pct for e in estimates],
+            mode="lines+markers+text",
+            line={"color": SERIES_1, "width": 2},
+            marker={"color": SERIES_1, "size": 9, "line": {"color": SURFACE, "width": 2}},
+            text=[fmt_pct(e.pct) if i in (0, last) else "" for i, e in enumerate(estimates)],
+            textposition="top center",
+            textfont={"color": INK, "size": 12},
+            cliponaxis=False,
+            customdata=[_hover(e) for e in estimates],
+            hovertemplate=HOVER_TEMPLATE,
+        ),
+        layout=_layout(
+            height=380,
+            margin={"l": 8, "r": 24, "t": 24, "b": 8},
+            xaxis=_axis(gridcolor=SURFACE, tickangle=-30, tickfont={"color": INK_2, "size": 12}),
+            yaxis=_axis(ticksuffix=" %", rangemode="tozero"),
+        ),
+    )
+    fig.add_hline(
+        y=overall.pct,
+        line={"color": AXIS, "width": 1},
+        annotation={
+            "text": f"Ensemble : {fmt_pct(overall.pct)}",
+            "font": {"color": INK_2, "size": 12},
+            "xanchor": "right",
+            "yanchor": "bottom",
+        },
+        annotation_position="top right",
+    )
     return fig
 
 

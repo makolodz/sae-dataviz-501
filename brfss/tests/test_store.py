@@ -57,6 +57,11 @@ def test_filters(store: BrfssStore) -> None:
     assert {e.code: e.pct for e in both} == {15: pytest.approx(0.0), 48: pytest.approx(100.0)}
 
 
+def test_no_matching_respondent_gives_no_estimate(store: BrfssStore) -> None:
+    assert store.prevalence("renoncement_cout", filters={"etat": [6]}) == []
+    assert store.prevalence("renoncement_cout", by="sexe", filters={"etat": [6]}) == []
+
+
 def test_composition(store: BrfssStore) -> None:
     # Concernés (renoncement_cout = 1) : Texas poids 1, Hawaï poids 4 -> 20 % / 80 %
     result = {e.code: e for e in store.composition("etat", "renoncement_cout", 1)}

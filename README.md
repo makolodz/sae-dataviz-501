@@ -14,10 +14,11 @@ Puis ouvrir <http://localhost:8000>.
 
 | Page | Contenu |
 |---|---|
-| `/` | Chiffres clés nationaux |
+| `/` | Atlas : carte des États et fiche d'un État comparée au pays |
 | `/carte/` | Carte des États et classement, pour chacun des 10 indicateurs |
 | `/inegalites/` | Quatre indicateurs selon le revenu, le diplôme, l'âge, l'origine, le milieu ou le sexe |
 | `/non-assures/` | Profil des 18-64 ans sans couverture santé, comparé aux assurés |
+| `/explorateur/` | Analyse à composer : indicateur, découpage, filtres combinables ; export CSV (`/explorateur/export.csv?…`) |
 | `/methodologie/` | Source, calculs, définitions des indicateurs et limites |
 | `/api/prevalence/` | API JSON : `?indicateur=…&par=…&<dimension>=<code>` (ex. `?indicateur=renoncement_cout&par=revenu&etat=48`) |
 
