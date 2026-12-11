@@ -1,7 +1,8 @@
-# SAE Dataviz 501
+# Sans assurance
 
-Application Django de visualisation de données, distribuée sous forme d'image
-Docker publique.
+L'atlas de l'accès aux soins aux États-Unis, d'après l'enquête BRFSS 2024 du
+CDC. Application Django de visualisation de données (SAÉ Dataviz 501),
+distribuée sous forme d'image Docker publique.
 
 ## Lancer l'image
 
