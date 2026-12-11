@@ -2,6 +2,7 @@ from django import forms
 
 from brfss.variables import DIMENSIONS_BY_NAME, INDICATORS, INDICATORS_BY_NAME
 
+from . import explorer
 from .atlas import ABBR_TO_CODE, DEFAULT_STATE, MAP_INDICATORS, NAMES
 
 KEY_INDICATORS = (
@@ -74,6 +75,43 @@ class ProfileForm(forms.Form):
     par = forms.ChoiceField(
         label="Répartition par", choices=_dimension_choices(PROFILE_DIMENSIONS), initial="age"
     )
+
+
+def _code_choices(dimension: str) -> list[tuple[str, str]]:
+    categories = list(DIMENSIONS_BY_NAME[dimension].categories.items())
+    if dimension == "etat":  # ordre alphabétique plutôt que l'ordre des codes FIPS
+        categories = sorted(categories, key=lambda item: item[1])
+    return [(str(code), label) for code, label in categories]
+
+
+class ExplorerForm(forms.Form):
+    """Explorateur : un indicateur, un découpage facultatif, des filtres combinables.
+
+    Chaque filtre est un paramètre répétable (`sexe=2&etat=48&etat=6`).
+    """
+
+    indicateur = forms.ChoiceField(
+        label="Indicateur", choices=[(i.name, i.label) for i in INDICATORS]
+    )
+    par = forms.ChoiceField(
+        label="Découpage",
+        choices=[("", "Aucun : ensemble"), *_dimension_choices(explorer.DIMENSIONS)],
+        required=False,
+    )
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        for name in explorer.DIMENSIONS:
+            self.fields[name] = forms.TypedMultipleChoiceField(
+                label=DIMENSIONS_BY_NAME[name].label,
+                choices=_code_choices(name),
+                coerce=int,
+                required=False,
+                widget=forms.CheckboxSelectMultiple,
+            )
+
+    def filter_fields(self) -> list[forms.BoundField]:
+        return [self[name] for name in explorer.DIMENSIONS]
 
 
 def cleaned_or_initial(form: forms.Form, field: str) -> str:

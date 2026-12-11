@@ -14,13 +14,14 @@
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="site-header wrap">
-    {% url 'soins:accueil' as u_home %}{% url 'soins:carte' as u_carte %}{% url 'soins:gradient' as u_grad %}{% url 'soins:profil' as u_prof %}{% url 'soins:methodologie' as u_meth %}
+    {% url 'soins:accueil' as u_home %}{% url 'soins:carte' as u_carte %}{% url 'soins:gradient' as u_grad %}{% url 'soins:profil' as u_prof %}{% url 'soins:methodologie' as u_meth %}{% url 'soins:explorateur' as u_expl %}
     <a class="logo" href="{{ u_home }}"{% if request.path == u_home %} aria-current="page"{% endif %}>Sans assurance <span aria-hidden="true">·</span> USA</a>
     <nav aria-label="Navigation principale">
       <ul>
         <li><a href="{{ u_carte }}"{% if request.path == u_carte %} aria-current="page"{% endif %}>Carte des États</a></li>
         <li><a href="{{ u_grad }}"{% if request.path == u_grad %} aria-current="page"{% endif %}>Inégalités</a></li>
         <li><a href="{{ u_prof }}"{% if request.path == u_prof %} aria-current="page"{% endif %}>Non-assurés</a></li>
+        <li><a href="{{ u_expl }}"{% if request.path == u_expl %} aria-current="page"{% endif %}>Explorateur</a></li>
         <li><a href="{{ u_meth }}"{% if request.path == u_meth %} aria-current="page"{% endif %}>Méthodologie</a></li>
       </ul>
     </nav>

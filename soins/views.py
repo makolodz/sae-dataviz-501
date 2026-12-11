@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import math
+import time
+from datetime import date
 from typing import Any
 
 from django.core.exceptions import BadRequest
@@ -20,10 +22,12 @@ from brfss.variables import (
     US_STATES,
 )
 
-from . import atlas, charts
+from . import atlas, charts, explorer
 from .forms import (
+    DEFAULT_INDICATOR,
     KEY_INDICATORS,
     AtlasForm,
+    ExplorerForm,
     GradientForm,
     IndicatorForm,
     ProfileForm,
@@ -185,6 +189,82 @@ def profil(request: HttpRequest) -> HttpResponse:
         "n_insured": sum(e.n for e in insured),
     }
     return render(request, "soins/profil.html", context)
+
+
+def _explorer_query(request: HttpRequest) -> tuple[ExplorerForm, explorer.Query]:
+    """Formulaire de l'explorateur et analyse demandée ; paramètres absents : valeurs par défaut."""
+    data = request.GET.copy()
+    data.setdefault("indicateur", DEFAULT_INDICATOR)
+    data.setdefault("par", explorer.DEFAULT_BY)
+    form = ExplorerForm(data)
+    if not form.is_valid():
+        raise BadRequest(f"Paramètres invalides : {', '.join(form.errors)}")
+    cleaned = form.cleaned_data
+    query = explorer.make_query(
+        cleaned["indicateur"],
+        cleaned["par"],
+        {name: cleaned[name] for name in explorer.DIMENSIONS},
+    )
+    return form, query
+
+
+def _explore(query: explorer.Query) -> tuple[explorer.Result, float, bool]:
+    """Résultat, durée du calcul en ms, et s'il vient du cache."""
+    hits = explorer.cached.cache_info().hits
+    start = time.perf_counter()
+    result = explorer.cached(query)
+    elapsed = (time.perf_counter() - start) * 1000
+    return result, elapsed, explorer.cached.cache_info().hits > hits
+
+
+@require_GET
+def explorateur(request: HttpRequest) -> HttpResponse:
+    form, query = _explorer_query(request)
+    result, elapsed, from_cache = _explore(query)
+    indicator = INDICATORS_BY_NAME[query.indicator]
+    dimension = DIMENSIONS_BY_NAME[query.by] if query.by else None
+    figure = None
+    if dimension and result.groups and result.overall:
+        if query.by in explorer.ORDERED:
+            fig = charts.ordered_line(result.groups, result.overall)
+        else:
+            fig = charts.state_ranking(result.groups, result.overall, "Ensemble")
+        figure = charts.to_json(fig)
+    estimates = [*result.groups, *([result.overall] if result.overall else [])]
+    context = {
+        "form": form,
+        "query": query,
+        "result": result,
+        "indicator": indicator,
+        "dimension": dimension,
+        "figure": figure,
+        "chart_title": f"{indicator.label} selon {dimension.label.lower()} (%)"
+        if dimension
+        else "",
+        "filters_text": explorer.describe(query),
+        "querystring": explorer.querystring(query),
+        "low_n": explorer.LOW_N,
+        "has_low_n": any(e.n < explorer.LOW_N for e in estimates),
+        "elapsed": elapsed,
+        "from_cache": from_cache,
+    }
+    response = render(request, "soins/explorateur.html", context)
+    source = "cache" if from_cache else "DuckDB"
+    response["Server-Timing"] = f'explorer;dur={elapsed:.1f};desc="{source}"'
+    return response
+
+
+@require_GET
+def explorateur_csv(request: HttpRequest) -> HttpResponse:
+    _, query = _explorer_query(request)
+    result, _, _ = _explore(query)
+    # BOM : les tableurs reconnaissent l'UTF-8 (accents) à l'ouverture.
+    response = HttpResponse(
+        "\ufeff" + explorer.to_csv(result, date.today()), content_type="text/csv; charset=utf-8"
+    )
+    name = query.indicator + (f"_par-{query.by}" if query.by else "")
+    response["Content-Disposition"] = f'attachment; filename="sans-assurance_{name}.csv"'
+    return response
 
 
 @require_GET

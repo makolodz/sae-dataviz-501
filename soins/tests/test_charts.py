@@ -24,11 +24,26 @@ def test_state_map_excludes_territories() -> None:
 
 
 def test_state_ranking_sorted_with_selective_labels() -> None:
-    fig = charts.state_ranking([TX, PR, HI], NATIONAL)
+    others = [Estimate(i, f"État {i}", 100, 10.0 + i / 10) for i in range(7)]
+    fig = charts.state_ranking([TX, PR, HI, *others], NATIONAL)
     bar = fig.data[0]
-    assert list(bar.y) == ["Hawaii", "Puerto Rico", "Texas"]
-    assert list(bar.text) == ["3,3\u202f%", "", "19,1\u202f%"]  # extrêmes seulement
+    assert list(bar.y)[:2] == ["Hawaii", "Puerto Rico"] and list(bar.y)[-1] == "Texas"
+    assert [t for t in bar.text if t] == ["3,3\u202f%", "19,1\u202f%"]  # extrêmes seulement
     assert fig.layout.shapes[0].x0 == pytest.approx(11.0)  # repère national
+    assert fig.layout.annotations[0].text == "États-Unis : 11,0\u202f%"
+
+
+def test_short_ranking_labels_every_bar() -> None:
+    fig = charts.state_ranking([TX, PR, HI], NATIONAL, "Ensemble")
+    assert list(fig.data[0].text) == ["3,3\u202f%", "5,0\u202f%", "19,1\u202f%"]
+    assert fig.layout.annotations[0].text == "Ensemble : 11,0\u202f%"
+
+
+def test_ordered_line_keeps_category_order() -> None:
+    est = [Estimate(1, "18-24 ans", 50, 20.0), Estimate(2, "25-34 ans", 60, 15.0)]
+    fig = charts.ordered_line(est, NATIONAL)
+    assert list(fig.data[0].x) == ["18-24 ans", "25-34 ans"]
+    assert fig.layout.shapes[0].y0 == pytest.approx(11.0)
 
 
 def test_gradient_one_panel_per_indicator() -> None:

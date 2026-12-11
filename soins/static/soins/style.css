@@ -242,6 +242,41 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
 .site-footer { border-top: 2px solid var(--ink); font-size: .85rem; color: var(--ink-2); padding-block: 1.5rem 3rem; }
 .site-footer p { max-width: 36em; margin: 0; } /* ~78 signes : police étroite */
 
+/* Explorateur : formulaire à gauche, résultat à droite. */
+.explorer { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.explorer-form { display: grid; gap: 1.1rem; }
+.explorer-form .field { display: grid; gap: .35rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.explorer-form label, .explorer-form legend { font-size: .85rem; color: var(--ink-2); padding: 0; }
+.explorer-form legend { margin-bottom: .35rem; }
+.explorer-form select { width: 100%; }
+.filter { border-top: 1px solid var(--grid); }
+.filter:last-child { border-bottom: 1px solid var(--grid); }
+.filter summary { cursor: pointer; font-weight: 600; padding-block: .55rem; display: flex; align-items: center; gap: .5rem; }
+.filter .count { font-size: .75rem; font-weight: 700; background: var(--ink); color: var(--paper); border-radius: 999px; padding: 0 .45rem; min-width: 1.4rem; text-align: center; }
+.checks > div { display: grid; gap: .15rem; padding-bottom: .75rem; }
+.checks-long > div { max-height: 15rem; overflow-y: auto; }
+.checks label { display: flex; align-items: center; gap: .5rem; color: var(--ink); font-size: .9rem; padding-block: .2rem; cursor: pointer; }
+.checks input { accent-color: var(--ink); width: 1rem; height: 1rem; margin: 0; flex: none; }
+.form-actions { display: flex; align-items: center; gap: 1rem; position: sticky; bottom: 0; background: var(--paper); padding-block: .75rem; }
+.form-actions button, .button {
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+  background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); border-radius: 6px; padding: .45rem 1rem;
+}
+.button:hover { color: var(--paper); background: var(--accent); border-color: var(--accent); }
+.results { min-width: 0; scroll-margin-top: 1rem; }
+.result-head { margin-bottom: 1.5rem; }
+.result-title { font-size: 1.35rem; margin: 0 0 .25rem; }
+.result-head .note { margin: 0; }
+.result-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: .75rem 0; }
+.result-value .value { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(3rem, 2rem + 4vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.filters-summary { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.filters-summary li { font-size: .82rem; border: 1px solid var(--grid); background: var(--raised); border-radius: 999px; padding: .15rem .65rem; }
+.results .table-scroll { margin-bottom: .75rem; }
+.fragile { color: var(--accent); font-size: .85rem; font-weight: 600; }
+.empty { border: 2px dashed var(--ink-2); border-radius: 6px; padding: 1.25rem; max-width: 40em; }
+.result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.5rem; }
+.timing { margin-top: .75rem; }
+
 /* Mise en page étroite : une colonne, texte d'accroche avant la carte. */
 @media (max-width: 1023px) {
   .split { display: flex; flex-direction: column; align-items: stretch; gap: 1.5rem; padding-top: 1.5rem; }
@@ -249,6 +284,7 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
   .side > .lead { order: -1; margin: 0; }
   .stage { padding-block: 0; }
   .story { padding-top: 1rem; }
+  .explorer { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 @media (max-width: 600px) {
   .wrap { width: calc(100% - 2rem); }
