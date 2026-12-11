@@ -57,6 +57,8 @@ jobs:
       # template, permissions, actions non épinglées, cache empoisonné…).
       # Le jeton en lecture seule active les audits en ligne.
       - name: zizmor
+        # Lancé même si actionlint échoue : les deux rapports à chaque passage.
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: uvx zizmor==1.33.1 --format=github .github/workflows
