@@ -38,6 +38,29 @@ jobs:
       - name: Mypy
         run: uv run mypy .
 
+  workflows:
+    name: Analyse des workflows (actionlint, zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # Outils épinglés en version. actionlint vérifie la syntaxe, les
+      # expressions et, via shellcheck (présent sur le runner), les scripts.
+      - name: actionlint
+        run: uvx --from actionlint-py==1.7.12.25 actionlint -color
+      # zizmor cherche les failles propres à GitHub Actions (injection de
+      # template, permissions, actions non épinglées, cache empoisonné…).
+      # Le jeton en lecture seule active les audits en ligne.
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uvx zizmor==1.33.1 --format=github .github/workflows
+
   tests:
     name: Tests et checks Django
     runs-on: ubuntu-24.04
