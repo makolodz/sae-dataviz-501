@@ -7,7 +7,7 @@
 # Chaque architecture est construite sur un runner natif (pas d'émulation
 # QEMU), puis les deux images sont réunies en un seul manifeste multi-arch.
 #
-# Configuration GitHub requise :
+# Configuration GitHub requise (vérifiée par le premier job) :
 #   variable DOCKERHUB_USERNAME : namespace Docker Hub
 #   secret   DOCKERHUB_TOKEN    : access token Docker Hub (Read & Write)
 name: Publish
@@ -28,9 +28,38 @@ env:
   IMAGE: docker.io/${{ vars.DOCKERHUB_USERNAME }}/sae-dataviz-501
 
 jobs:
+  # Vérifie la configuration avant de lancer la CI et les builds : sans elle,
+  # l'échec n'arriverait qu'à la connexion à Docker Hub, avec un message obscur.
+  config:
+    name: Configuration Docker Hub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Variable et secret présents
+        env:
+          # Seule la présence est testée : la valeur du secret n'atteint pas le shell.
+          HAS_USERNAME: ${{ vars.DOCKERHUB_USERNAME != '' }}
+          HAS_TOKEN: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+          DOC: ${{ github.server_url }}/${{ github.repository }}/blob/main/README.md#configuration-du-dépôt-github
+        run: |
+          missing=0
+          if [ "$HAS_USERNAME" != "true" ]; then
+            echo "::error title=Docker Hub non configuré::Variable DOCKERHUB_USERNAME absente (Settings > Secrets and variables > Actions > Variables). Voir $DOC"
+            missing=1
+          fi
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error title=Docker Hub non configuré::Secret DOCKERHUB_TOKEN absent (Settings > Secrets and variables > Actions > Secrets). Voir $DOC"
+            missing=1
+          fi
+          if [ "$missing" = 1 ]; then exit 1; fi
+          echo "Configuration Docker Hub présente."
+
   ci:
     name: CI
-    uses: ./.github/workflows/ci.yml
+    needs: config
+    # zizmor préfère la syntaxe « $/ » (GitHub, juillet 2026), mais actionlint
+    # (1.7.12, dernière version) la rejette encore : on garde « ./ ».
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 
   build:
     name: Build ${{ matrix.platform }}
@@ -120,9 +149,11 @@ jobs:
       - name: Création du manifeste et des tags
         working-directory: ${{ runner.temp }}/digests
         run: |
-          docker buildx imagetools create \
-            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf "$IMAGE@sha256:%s " *)
+          # Tableaux bash : chaque tag et chaque digest reste un argument entier.
+          mapfile -t tags < <(jq -r '.tags[] | "-t", .' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          digests=()
+          for digest in *; do digests+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create "${tags[@]}" "${digests[@]}"
       - name: Vérification
         env:
           VERSION: ${{ steps.meta.outputs.version }}

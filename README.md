@@ -89,8 +89,8 @@ est protégée, et une PR ne peut être fusionnée que si la CI est verte.
 
 | Workflow | Déclencheur | Rôle |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | pull request (et appelé par `publish.yml`) | ruff, mypy, pytest (couverture ≥ 70 %), `check --deploy`, migrations, pip-audit, build Docker, scan Trivy (CVE critiques), smoke test |
-| [`publish.yml`](.github/workflows/publish.yml) | push sur `main`, tag `vX.Y.Z` | relance la CI puis publie l'image multi-arch sur Docker Hub |
+| [`ci.yml`](.github/workflows/ci.yml) | pull request (et appelé par `publish.yml`) | actionlint et zizmor (workflows), ruff, mypy, pytest (couverture ≥ 70 %), `check --deploy`, migrations, pip-audit, build Docker, scan Trivy (CVE critiques), smoke test |
+| [`publish.yml`](.github/workflows/publish.yml) | push sur `main`, tag `vX.Y.Z` | vérifie la config Docker Hub, relance la CI puis publie l'image multi-arch sur Docker Hub |
 
 Tags publiés :
 
