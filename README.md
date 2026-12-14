@@ -4,6 +4,8 @@ L'atlas de l'accès aux soins aux États-Unis, d'après l'enquête BRFSS 2024 du
 CDC. Application Django de visualisation de données (SAÉ Dataviz 501),
 distribuée sous forme d'image Docker publique.
 
+> **Étape du parcours :** BUT MMI, 3e année (semestre 5, décembre 2026), en parallèle de mon alternance. SAÉ 501 « Dataviz », réalisée en solo.
+
 ## Lancer l'image
 
 ```sh
