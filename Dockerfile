@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------------
 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
-FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS builder
+FROM python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS builder
 
 COPY --from=uv /uv /usr/local/bin/uv
 
@@ -41,7 +41,7 @@ RUN export DJANGO_SECRET_KEY=build-only-not-used-at-runtime \
 # ---------------------------------------------------------------------------
 # Étape 2 : image d'exécution
 # ---------------------------------------------------------------------------
-FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 AS runtime
+FROM python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e AS runtime
 
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
